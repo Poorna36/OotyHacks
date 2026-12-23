@@ -1,0 +1,103 @@
+# Copy to ../config/sources.yaml. URLs marked (verify) are confirmed by E0/E1 on the first run.
+user_agent_env: OOTY_USER_AGENT
+seed_env: OOTY_SEED
+
+animalclap:                                               # main audio source: frogs, mammals, insects (checked live)
+  repo: risashinoda/animalclap-dataset
+  repo_type: dataset
+  metadata_file: all_metadata.csv                         # 298,798,842 bytes; has download_url per recording
+  traits_file: species_traits.csv
+  classes: [Amphibia, Mammalia, Insecta]
+  reserved_only_classes: [Reptilia]                       # only the reserved test-unknowns in splits.yaml (gecko calls)
+  exclude_orders: [Chiroptera]
+  prefer_source: inat
+  max_seconds: 60
+  store_format: flac
+  workers: 4
+  inat_observer_lookup: https://api.inaturalist.org/v1/observations   # batch ids for recordist grouping (verify limits)
+
+insectset:
+  hf_repo: academic-datasets/InsectSet459                 # 26,298 files, 459 spp, CC-BY/CC0; full set 83.7 GB, pull subset only
+  zenodo_doi: 10.5281/zenodo.7072196
+  workers: 4
+
+birdclef:                                                 # auxiliary birds + Western Ghats soundscapes only (v5)
+  competition: birdclef-2024
+  metadata_files: [train_metadata.csv]
+  audio_prefix: train_audio/
+  soundscape_prefix: unlabeled_soundscapes/
+  soundscapes: { train: 120, demo: 30 }
+  workers: 6
+
+esc50:
+  archive_url: https://github.com/karolpiczak/ESC-50/archive/refs/heads/master.zip
+  meta_url: https://raw.githubusercontent.com/karolpiczak/ESC-50/master/meta/esc50.csv
+  probe_targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14]      # animals (frog 4, insects 7) + crickets 13 + chirping_birds 14 (non-target)
+
+gbif:
+  api: https://api.gbif.org/v1
+  bbox: { min_lon: 76.2, min_lat: 11.1, max_lon: 77.15, max_lat: 11.75 }   # Nilgiris core box
+  format: SIMPLE_CSV
+  expected_rows: 748666                                                    # checked live 19 Dec 2026
+  poll_seconds: 60
+  inat_dataset_key: 50c9509d-22c7-4a22-a47d-8c48425ef4a7                    # iNaturalist research-grade (verify)
+
+wcs:
+  metadata_url: https://storage.googleapis.com/public-datasets-lila/wcs/wcs_camera_traps.json.zip   # (verify)
+  specieslist_url: https://storage.googleapis.com/public-datasets-lila/wcs/wcs_specieslist.csv
+  lila_index_url: https://lila.science/public/lila_camera_trap_datasets.csv                       # (verify)
+  lila_taxonomy_url: https://lila.science/public/lila-taxonomy-mapping_release.csv
+  image_base_url: https://storage.googleapis.com/public-datasets-lila/wcs-unzipped/               # (verify)
+  workers: 16
+  max_frames_per_sequence: 2
+  night_hours: [19, 5]
+
+lila_extra:                                               # v5: herps and Asian mammals in real trap frames
+  datasets: [SWG Camera Traps, California Small Animals, Ohio Small Animals, Indiana Small Animals]   # names as in the LILA index
+  sources:
+    swg:
+      meta_url: https://storage.googleapis.com/public-datasets-lila/swg-camera-traps/swg_camera_traps.zip
+      image_base_url: https://storage.googleapis.com/public-datasets-lila/swg-camera-traps/
+    small_animals_ca:
+      meta_url: https://lilawildlife.blob.core.windows.net/lila-wildlife/california-small-animals/california_small_animals_with_sequences.zip
+      image_base_url: https://storage.googleapis.com/public-datasets-lila/california-small-animals/
+    small_animals_oh:
+      meta_url: https://storage.googleapis.com/public-datasets-lila/osu-small-animals/osu-small-animals.json.zip
+      image_base_url: https://storage.googleapis.com/public-datasets-lila/osu-small-animals/
+    small_animals_in:
+      meta_url: https://lilawildlife.blob.core.windows.net/lila-wildlife/indiana-small-animals/indiana_small_animals.20261106.zip
+      image_base_url: https://storage.googleapis.com/public-datasets-lila/indiana-small-animals/
+  workers: 16
+  max_frames_per_sequence: 2
+
+inat:
+  photo_size: large            # iNat static size variant used instead of original (verify URL pattern)
+  per_species: 200
+  classes: [Mammalia, Reptilia, Amphibia]
+  never_widen: [Nilgiritragus hylocrius, Semnopithecus johnii, Martes gwatkinsii, Salea horsfieldii, Draco dussumieri, Rhacophorus malabaricus, Nyctibatrachus, Micrixalus]
+  licences: [CC0_1_0, CC_BY_4_0, CC_BY_NC_4_0]
+  country: IN
+  workers: 4
+
+iucn:
+  endpoint: https://api.gbif.org/v1/species/{key}/iucnRedListCategory
+
+dem:
+  endpoint: https://api.open-meteo.com/v1/elevation
+  batch: 100
+  round_decimals: 3
+  requests_per_second: 1
+
+smartwilds:
+  audio_repo: imageomics/thewilds_bioacousticmonitors     # 317 files, 6.3 GB, CC0 (checked live)
+  camera_repo: imageomics/thewilds_cameratraps            # 20,023 files, CC0 (checked live)
+  window_hours: 24
+
+models:
+  animalclap: { repo: risashinoda/animalclap, file: animalclap_epoch020.pth, code: https://github.com/dahlian00/AnimalCLAP, base: laion/clap-htsat-unfused }
+  animalclap_traits: { repo: risashinoda/animalclap-dataset, repo_type: dataset, file: species_traits.csv }
+  biolingual: { repo: davidrrobinson/BioLingual }
+  bioclip2: { repo: imageomics/bioclip-2 }
+  perch2: { via: bioacoustics-model-zoo }                 # source of weights: verify in E0
+  megadetector: { via: PytorchWildlife }                  # MDv6 or MDv5a (verify)
+  sinr: { repo: https://github.com/elijahcole/sinr }       # stretch: all-taxa range prior (birds-only BirdNET Geomodel dropped in v5)

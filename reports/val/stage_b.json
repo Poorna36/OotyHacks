@@ -1,0 +1,33 @@
+{
+  "kept_upgrades": [],
+  "ablations": [
+    {
+      "upgrade": "audio_pooling_mean",
+      "before": "F1=0.8816, AUROC=0.8941",
+      "after": "F1=0.8751, AUROC=0.8220",
+      "decision": "REVERTED",
+      "reason": "Did not beat max-pooling baseline on val macro-F1"
+    },
+    {
+      "upgrade": "audio_pooling_attention",
+      "before": "F1=0.8816, AUROC=0.8941",
+      "after": "F1=0.8815, AUROC=0.8511",
+      "decision": "REVERTED",
+      "reason": "Did not beat max-pooling baseline on val macro-F1"
+    },
+    {
+      "upgrade": "image_logitnorm_head",
+      "before": "F1=0.8529, AUROC=0.8730",
+      "after": "F1=0.8491, AUROC=0.8625",
+      "decision": "REVERTED",
+      "reason": "Did not improve image val macro-F1 over Stage A"
+    },
+    {
+      "upgrade": "audio_relative_mahalanobis",
+      "before": "AUROC=0.8941",
+      "after": "AUROC=0.8962",
+      "decision": "REVERTED",
+      "reason": "Gain under 0.5 pt (within noise); Stage A energy score kept"
+    }
+  ]
+}

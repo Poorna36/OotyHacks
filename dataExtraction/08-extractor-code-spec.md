@@ -13,7 +13,7 @@ ooty_data/
   core/log.py          JSONL logger with secret redaction
   core/runrecord.py    run records (git commit, config hash, split hash, counts)
   core/verify.py       audio decode (soundfile), image decode (Pillow), sha256
-  sources/birdclef.py  esc50.py  gbif.py  wcs.py  inat.py  iucn.py  dem.py  smartwilds.py  weights.py  adaption.py  organiser.py
+  sources/animalclap.py  insectset.py  birdclef.py  lila.py  esc50.py  gbif.py  wcs.py  inat.py  iucn.py  dem.py  smartwilds.py  weights.py  adaption.py  organiser.py
   build/names.py       GBIF match + flags + review sheet
   build/splits.py      the algorithm in 04 (pure functions + a thin I/O wrapper)
   build/checks.py      the checks in 06
@@ -21,7 +21,7 @@ ooty_data/
   doctor.py            E0
 tests/
   test_splits.py  test_names.py  test_manifest.py  test_http.py  test_esc50.py  test_checks.py  test_gbif_predicate.py
-  fixtures/        synthetic train_metadata.csv, eBird taxonomy subset, tiny COCO-CT JSON, GBIF match responses
+  fixtures/        synthetic AnimalCLAP all_metadata.csv rows (frogs, mammals, insects, one bat, one bird), synthetic train_metadata.csv, tiny COCO-CT JSON, GBIF match responses
 Makefile           doctor metadata splits audio noise images registry priors smartwilds weights adaption checks health
 config/sources.yaml   config/splits.yaml   (copied from dataExtraction/config-examples)
 ```
@@ -32,10 +32,13 @@ config/sources.yaml   config/splits.yaml   (copied from dataExtraction/config-ex
 | Command | Sub-commands / notable options |
 |---|---|
 | `doctor` | `--skip-network` |
-| `metadata` | `--only birdclef,wcs,esc50,smartwilds,lila` |
-| `names` | `--source birdclef,wcs,inat,gbif` |
+| `metadata` | `--only animalclap,insectset,birdclef,wcs,swg,small_animals,esc50,smartwilds,lila` |
+| `names` | `--source animalclap,insectset,birdclef,wcs,swg,small_animals,inat,gbif` |
 | `splits` | `--freeze`, `--accept-all-flags` (smoke tests only), `--seed` |
-| `birdclef` | `--what clips,soundscapes` |
+| `animalclap` | `--workers 4`, `--max-seconds 60` |
+| `insectset` | `--workers 4` |
+| `birdclef` | `--what aux,soundscapes` |
+| `lila` | `--datasets swg,small_animals` |
 | `esc50` | — |
 | `gbif` | `submit`, `status`, `fetch`, `fallback` |
 | `wcs` · `inat` · `iucn` · `dem` · `smartwilds` · `weights` | — |
@@ -58,7 +61,7 @@ def fetch(cfg: Config, items: list[Item], opts: RunOptions) -> RunResult: ...  #
 ## 4. Tests (no network in tests; responses come from `tests/fixtures`)
 | Test | Proves |
 |---|---|
-| `test_splits.py` | Same seed → identical output; known/unknown/aux disjoint; aux genus-disjoint from unknowns; near/far rule; recordist grouping; caps respected; endemics reserved |
+| `test_splits.py` | Same seed → identical output; known/unknown/aux disjoint; aux genus-disjoint from unknowns; near/far rule; recordist grouping; caps respected; reserved Indian unknowns kept; one role per species across modalities; no Chiroptera in audio; reserved gecko calls survive the class filter and no other reptile audio does; image roles are never overridden in audio; birds only as auxiliary |
 | `test_names.py` | Every flag rule in `04` § 1 fires on fixture responses; the trap list is applied |
 | `test_manifest.py` | Upsert never duplicates; schema enforced; required columns non-null |
 | `test_http.py` | Resume from `.part`; retry on 429 with `Retry-After`; per-host concurrency cap (local test server) |

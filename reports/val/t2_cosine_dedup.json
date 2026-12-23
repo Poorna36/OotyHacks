@@ -1,0 +1,17 @@
+{
+  "threshold": 0.98,
+  "images": {
+    "dropped_items": 98,
+    "cross_split_pairs": 21,
+    "same_split_pairs": 86,
+    "dim": 768,
+    "rows": 7485
+  },
+  "audio": {
+    "dropped_items": 6,
+    "cross_split_pairs": 1,
+    "same_split_pairs": 4,
+    "dim": 1536,
+    "windows": 36312
+  }
+}

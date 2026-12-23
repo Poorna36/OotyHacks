@@ -8,8 +8,8 @@ E0 doctor ──┬─> E6a gbif submit (async) ──────────�
             ├─> E3 esc50                                 │
             ├─> E10 weights                              │
             ├─> E11a adaption estimate                   │
-            └─> E1 metadata ─> E1b names + splits ─> [team sign-off] ─┬─> E2 birdclef audio
-                                                                       ├─> E4 wcs frames
+            └─> E1 metadata ─> E1b names + splits ─> [team sign-off] ─┬─> E2 animalclap + insectset audio (+ E2c birdclef aux/soundscapes)
+                                                                       ├─> E4 wcs frames (+ E4b swg, small animals)
                                                                        ├─> E5 inat photos
                                                                        └─> E9 smartwilds
                                   E6b gbif fetch (when ready) ─> E7 iucn ─> E8 dem ─> E11b adaption adaptive-data
@@ -19,14 +19,16 @@ all of the above ─> checks ─> health (data_health.json) ─> E12 organiser d
 ## Steps
 | Step | Command | Does | Output | Owner | Time (est.) |
 |---|---|---|---|---|---|
-| E0 | `python -m ooty_data doctor` | Checks Python + packages, `.env` keys present, Kaggle auth (lists BirdCLEF files), GBIF auth (lists own downloads), HF `whoami`, Adaption key present, disk ≥ 20 GB, GPU (if torch installed), write access; creates the folder layout | `data/logs/doctor.json` (✓/✗ per check) | All | 5–20 min |
+| E0 | `python -m ooty_data doctor` | Checks Python + packages, `.env` keys present, Kaggle auth (lists BirdCLEF files), AnimalCLAP metadata reachable, GBIF auth (lists own downloads), HF `whoami`, Adaption key present, disk ≥ 20 GB, GPU (if torch installed), write access; creates the folder layout | `data/logs/doctor.json` (✓/✗ per check) | All | 5–20 min |
 | E6a | `python -m ooty_data gbif submit` | Submits the occurrence download request (predicate in `sources/D3`) | `data/state/gbif_download.json` (key, status) | A | 2 min |
-| E1 | `python -m ooty_data metadata` | BirdCLEF `train_metadata.csv` + `eBird_Taxonomy_v2021.csv`; WCS COCO-CT JSON + `wcs_specieslist.csv`; LILA dataset index; ESC-50 `meta/esc50.csv`; SmartWilds file index (both repos) | `data/bronze/*/meta/` + manifests | A | 15–20 min |
+| E1 | `python -m ooty_data metadata` | AnimalCLAP `all_metadata.csv` + `species_traits.csv`; InsectSet459 annotations; BirdCLEF `train_metadata.csv` (auxiliary birds + soundscapes); WCS, SWG and Small Animals COCO-CT JSON + `wcs_specieslist.csv`; LILA dataset index; ESC-50 `meta/esc50.csv`; SmartWilds file index (both repos) | `data/bronze/*/meta/` + manifests | A | 15–20 min |
 | E1b | `python -m ooty_data names` → `python -m ooty_data splits` → review → `python -m ooty_data splits --freeze` | Name matching, flags, three-way splits, per-source download lists | `data/review/name_flags.csv`, `data/review/splits.md`, `data/manifests/plan_*.parquet`, split hash in the run record | A (+ team 10 min) | 20 + 10 min |
-| E2 | `python -m ooty_data birdclef --workers 6` | Clips per plan + 150 soundscapes | `data/bronze/birdclef/` | B | 30–60 min |
+| E2 | `python -m ooty_data animalclap --workers 4` · `python -m ooty_data insectset` | Frog, mammal and insect clips per plan (trimmed ≤ 60 s, FLAC) | `data/bronze/animalclap/`, `data/bronze/insectset/` | B | 40–70 min |
+| E2c | `python -m ooty_data birdclef --workers 6` | ≤ 600 auxiliary bird clips + 150 Western Ghats soundscapes | `data/bronze/birdclef/` | B | 20–40 min |
 | E3 | `python -m ooty_data esc50` | Repo archive, class regrouping table | `data/bronze/esc50/` | B | 5 min |
 | E4 | `python -m ooty_data wcs --workers 16` | Frames per plan | `data/bronze/wcs/images/` | C | 15–30 min |
-| E5 | `python -m ooty_data inat --workers 4` | 4 × 100 photos | `data/bronze/inat/` | C | 10 min |
+| E4b | `python -m ooty_data lila --datasets swg,small_animals --workers 16` | Bengal monitor + Asian mammals (SWG); herps in real trap frames (Small Animals) | `data/bronze/swg/`, `data/bronze/small_animals/` | C | 10–20 min |
+| E5 | `python -m ooty_data inat --workers 4` | ~25 Indian mammal/reptile/amphibian species × ≤ 120 photos + unknowns + demo species | `data/bronze/inat/` | C | 20–30 min |
 | E6b | `python -m ooty_data gbif status` / `gbif fetch` | Polls the job; downloads and unzips when `SUCCEEDED`; records DOI | `data/bronze/gbif/<key>/` | A | 2 min once ready |
 | E7 | `python -m ooty_data iucn` | Category for every matched species | `data/bronze/iucn/` | A | 5–10 min |
 | E8 | `python -m ooty_data dem` | Elevation for unique coordinates | `data/bronze/dem/elevation.parquet` | A | 5–15 min |

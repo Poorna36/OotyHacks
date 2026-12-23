@@ -89,7 +89,7 @@ Audio: 4 non-Indian frog/mammal/insect species, genus-disjoint from the test-unk
 | | Near (shares genus/family with a known) | Far (family/order absent from knowns) |
 |---|---|---|
 | Images | Leopard (*Panthera*), leopard cat (Felidae), small Indian civet (Viverridae), **Western Ghats flying lizard** (Agamidae, endemic), **Malabar gliding frog** (Rhacophoridae, endemic) | Dhole (Canidae), Indian rock python (Pythonidae), **night frogs *Nyctibatrachus*** (Western Ghats endemic family) |
-| Audio | **Bush frogs *Raorchestes*** (48 India clips), Indian giant squirrel, a non-target cervid | ***Nyctibatrachus*** night frogs, ***Uperodon***, gecko calls (reptile, taxon absent), Nilgiri langur |
+| Audio | **Bush frogs *Raorchestes*** (48 India clips), a non-target cervid | ***Nyctibatrachus*** night frogs, ***Uperodon***, gecko calls (reptile, taxon absent) |
 
 **Discovery Loop demo species** (few-shot, not in metrics): Horsfield's spiny lizard (37 photos, Nilgiri endemic), Nilgiri marten (16 photos).
 
@@ -116,7 +116,7 @@ Audio: 4 non-Indian frog/mammal/insect species, genus-disjoint from the test-unk
 ## 6. Download plan changes (Extraction Plan)
 | Step | v4 | v5 |
 |---|---|---|
-| E1 | BirdCLEF metadata | **AnimalCLAP `all_metadata.csv` (≈ 300 MB)** → filter class ∈ {Amphibia, Mammalia, Insecta} (no bats), `source = inat` preferred; + InsectSet459 annotation CSV; + LILA taxonomy mapping; BirdCLEF metadata only for the auxiliary birds |
+| E1 | BirdCLEF metadata | **AnimalCLAP `all_metadata.csv` (≈ 300 MB)** → filter class ∈ {Amphibia, Mammalia, Insecta} (no bats; plus reserved gecko calls), `source = inat` preferred; + InsectSet459 annotation CSV; + LILA taxonomy mapping; BirdCLEF metadata only for the auxiliary birds |
 | E2 | ≈ 2–3.7k BirdCLEF clips | **≈ 2.5–3k frog/mammal/insect clips** from iNat static URLs (4 workers, polite) + InsectSet459 subset; ≤ 600 BirdCLEF bird clips (auxiliary) + 150 soundscapes |
 | E2b | — | **GBIF India sound occurrences** (iNat datasetKey, `mediaType=Sound`) for the Indian test-unknowns |
 | E4 | WCS frames | WCS + **SWG** (Bengal monitor, Asian mammals) + **Small Animals** subsets (herps in traps) |

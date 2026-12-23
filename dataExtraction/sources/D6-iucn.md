@@ -8,7 +8,7 @@
 Threat status weights the scientific priority score (Blueprint v4) and shows as a badge on the ecology card. GBIF exposes the category for a species key, so no IUCN API token is needed.
 
 ## Method
-For every accepted species key from E1b (BirdCLEF, WCS, iNat targets) and the GBIF registry species list:
+For every accepted species key from E1b (AnimalCLAP/InsectSet targets, WCS/SWG, iNat targets) and the GBIF registry species list:
 ```
 GET https://api.gbif.org/v1/species/{key}/iucnRedListCategory
 → {"category":"VULNERABLE","code":"VU","usageKey":…,"scientificName":…,"taxonomicStatus":…,"iucnTaxonID":…}

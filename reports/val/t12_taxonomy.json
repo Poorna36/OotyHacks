@@ -1,0 +1,44 @@
+{
+  "external_vocab_families": 1643,
+  "external_vocab_genera": 77411,
+  "audio_val_unknown_vocab_coverage": {
+    "family_coverage": 1.0,
+    "genus_coverage": 1.0
+  },
+  "image_val_unknown_vocab_coverage": {
+    "family_coverage": 0.7778,
+    "genus_coverage": 0.7778
+  },
+  "audio_ab": {
+    "biolingual": {
+      "family_top1": 0.0081,
+      "family_top3": 0.0202,
+      "genus_top1": 0.0
+    },
+    "animalclap": {
+      "family_top1": 0.0,
+      "family_top3": 0.0,
+      "genus_top1": 0.0
+    },
+    "perch_train_proto": {
+      "family_top1": 0.5223,
+      "family_top3": 0.5911,
+      "genus_top1": 0.0
+    }
+  },
+  "audio_winner": "perch_train_proto",
+  "image_ab": {
+    "bioclip2_native_zs": {
+      "family_top1": 0.1625,
+      "family_top3": 0.2504,
+      "genus_top1": 0.1227
+    },
+    "bioclip2_train_proto": {
+      "family_top1": 0.1095,
+      "family_top3": 0.1725,
+      "genus_top1": 0.1078
+    }
+  },
+  "image_winner": "bioclip2_native_zs",
+  "traits_probe_val_acc": null
+}

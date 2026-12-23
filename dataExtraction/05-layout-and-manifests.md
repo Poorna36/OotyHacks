@@ -4,7 +4,10 @@
 ```
 data/
   bronze/<source>/            raw files exactly as downloaded (read-only after write)
-    birdclef/meta/  birdclef/audio/<primary_label>/<file>.ogg  birdclef/soundscapes/<file>.ogg
+    animalclap/meta/  animalclap/audio/<species_key>/<recording_id>.flac      (frogs, mammals, insects; trimmed ≤ 60 s)
+    insectset/meta/   insectset/audio/<species_key>/<file>
+    birdclef/meta/  birdclef/audio/<primary_label>/<file>.ogg  birdclef/soundscapes/<file>.ogg   (auxiliary birds + soundscapes)
+    swg/meta/  swg/images/…   small_animals/<ca|oh|in>/meta/  small_animals/<ca|oh|in>/images/…
     esc50/repo/  esc50/regroup.csv
     gbif/<download_key>/<download_key>.csv  gbif/<download_key>/download.json   (SIMPLE_CSV: one tab-separated file)
     wcs/meta/  wcs/images/<file_name as in the JSON>
@@ -30,12 +33,12 @@ File names keep the source's own IDs (XC number, WCS `file_name`, GBIF `gbifID`)
 ## 2. Manifest schema (`data/manifests/<source>.parquet`)
 | Column | Type | Required | Meaning |
 |---|---|---|---|
-| `source` | str | ✓ | `birdclef`, `esc50`, `gbif`, `wcs`, `inat`, `iucn`, `dem`, `smartwilds`, `adaption`, `organiser`, `model` |
+| `source` | str | ✓ | `animalclap`, `insectset`, `birdclef`, `esc50`, `gbif`, `wcs`, `swg`, `small_animals`, `inat`, `iucn`, `dem`, `smartwilds`, `adaption`, `organiser`, `model` |
 | `item_id` | str | ✓ | Stable ID within the source (e.g. `XC134896`, WCS image id, `gbifID_1`) |
 | `role` | str | ✓ | `known`, `val_unknown`, `test_unknown`, `aux`, `probe`, `noise`, `soundscape_train`, `soundscape_demo`, `registry`, `reference`, `validation`, `organiser`, `model` |
 | `split` | str | ✓ | `train`, `val`, `test`, `none` |
 | `species_raw` | str | | Name exactly as in the source |
-| `species_key` | str | | Our key (BirdCLEF code or slug) |
+| `species_key` | str | | Our key (slug of the GBIF accepted name; BirdCLEF code for auxiliary birds) |
 | `scientific_name` | str | | Display scientific name |
 | `gbif_key` | int | | Accepted GBIF key |
 | `url` | str | ✓ | Where it came from |
@@ -86,6 +89,9 @@ Retry on 429, 5xx and timeouts with exponential backoff (1, 2, 4, 8, 16 s; max 5
 | Source | We may publish |
 |---|---|
 | BirdCLEF 2024 | Manifests and code only — never re-host audio |
+| AnimalCLAP audio (iNat / Xeno-canto) | Manifests (URLs + attribution) only — mostly NC licences, never re-host |
+| InsectSet459 | CC-BY / CC0: may be shared with credit, but we publish manifests only |
+| SWG / Small Animals (LILA) | Frame IDs + URLs; credit as LILA asks |
 | ESC-50 (CC BY-NC 3.0) | Manifests only; non-commercial use |
 | WCS (CDLA-Permissive 1.0) | Frame IDs + URLs; credit WCS / LILA |
 | iNaturalist via GBIF | URLs + per-photo licence and rights holder; never re-host NC photos |

@@ -1,0 +1,457 @@
+{
+  "audio_val_macro_f1": 0.8816,
+  "audio_val_top1": 0.8956,
+  "audio_val_unknown_auroc": 0.8941,
+  "audio_val_noise_recall": 0.9704,
+  "image_val_macro_f1": 0.8529,
+  "image_val_top1": 0.8525,
+  "image_val_unknown_auroc": 0.873,
+  "image_val_noise_recall": 0.6348,
+  "details": {
+    "t4": {
+      "n_classes": 30,
+      "dim": 1536,
+      "val_ncm_top1": 0.8822,
+      "val_logreg_macro_f1": 0.8827,
+      "val_ensemble_macro_f1": 0.8816,
+      "val_ensemble_top1": 0.8956,
+      "val_ensemble_cmap": 0.8604,
+      "per_class_recall": {
+        "aleeta_curvicosta": 0.9333,
+        "anaxyrus_americanus": 0.9375,
+        "canis_latrans": 1.0,
+        "capreolus_capreolus": 0.875,
+        "cicada_orni": 1.0,
+        "cyclochila_australasiae": 0.9375,
+        "duttaphrynus_melanostictus": 0.6875,
+        "funambulus_palmarum": 0.9167,
+        "gastrophryne_carolinensis": 0.9375,
+        "gastrophryne_olivacea": 0.7143,
+        "incilius_nebulifer": 0.875,
+        "lithobates_catesbeianus": 0.8125,
+        "lithobates_clamitans": 0.9375,
+        "lithobates_pipiens": 0.9333,
+        "lithobates_sylvaticus": 0.8667,
+        "magicicada_cassini": 1.0,
+        "magicicada_septendecim": 0.6875,
+        "microhyla_fissipes": 1.0,
+        "muntiacus": 0.875,
+        "otospermophilus_beecheyi": 0.9375,
+        "pelophylax_nigromaculatus": 0.6667,
+        "pelophylax_ridibundus": 0.8667,
+        "psaltoda_plaga": 1.0,
+        "pterophylla_camellifolia": 0.9375,
+        "sciurus_carolinensis": 0.9375,
+        "sus_scrofa": 0.3333,
+        "tamias_striatus": 1.0,
+        "tamiasciurus_hudsonicus": 0.9375,
+        "vulpes_vulpes": 0.875,
+        "yoyetta_celis": 1.0
+      }
+    },
+    "t5": {
+      "n_classes": 22,
+      "dim": 768,
+      "val_ncm_top1": 0.8448,
+      "val_logreg_macro_f1": 0.8552,
+      "val_ensemble_macro_f1": 0.8529,
+      "val_ensemble_top1": 0.8525,
+      "val_det_only_macro_f1": 0.8531,
+      "val_det_only_top1": 0.8525,
+      "val_photo_acc": 0.8354,
+      "val_trap_acc": 0.8917,
+      "per_class_recall": {
+        "asian_common_toad": 0.625,
+        "asian_elephant": 0.9796,
+        "asian_palm_civet": 0.9412,
+        "bengal_monitor": 0.8,
+        "bonnet_macaque": 0.95,
+        "common_tree_frog": 0.8,
+        "garden_lizard": 0.85,
+        "gaur": 0.95,
+        "indian_bullfrog": 0.675,
+        "indian_giant_squirrel": 0.925,
+        "keeled_grass_skink": 0.825,
+        "muntiacus": 0.84,
+        "nilgiri_langur": 0.975,
+        "nilgiri_tahr": 0.95,
+        "palm_squirrel": 0.8718,
+        "rat_snake": 0.7949,
+        "russells_viper": 0.875,
+        "sambar": 0.8776,
+        "skipper_frog": 0.775,
+        "spectacled_cobra": 0.725,
+        "tiger": 0.9778,
+        "wild_boar": 0.76
+      }
+    },
+    "t6": {
+      "audio_tau_noise": 0.7,
+      "audio_val_noise_precision": 0.9277,
+      "audio_val_noise_recall": 0.9704,
+      "audio_val_noise_f1": 0.9486,
+      "insect_chorus_biological_rate": 0.9963,
+      "image_tau_noise": 0.91,
+      "image_noise_precision": 0.9012,
+      "image_noise_recall": 0.6348,
+      "image_noise_f1": 0.7449,
+      "image_known_animal_recall": 0.9913
+    },
+    "t7": {
+      "audio": {
+        "temperature": 0.4774,
+        "ece_before": 0.2439,
+        "ece_after": 0.0236
+      },
+      "image": {
+        "temperature": 0.4383,
+        "ece_before": 0.2116,
+        "ece_after": 0.0198
+      }
+    },
+    "t8": {
+      "rounds": [
+        {
+          "round": 0,
+          "val_macro_f1": 0.8816,
+          "pseudo_windows": 0,
+          "kept": true
+        },
+        {
+          "round": 1,
+          "val_macro_f1": 0.8798,
+          "pseudo_windows": 1007,
+          "kept": false
+        }
+      ],
+      "best_val_macro_f1": 0.8816
+    },
+    "t9": {
+      "audio": {
+        "score_type": "energy",
+        "tau_known": 9.1661,
+        "tau_unknown": 5.6008,
+        "candidates": {
+          "msp": {
+            "auroc": 0.8581,
+            "fpr95": 0.6842
+          },
+          "energy": {
+            "auroc": 0.8941,
+            "fpr95": 0.6721
+          },
+          "cosine_knn": {
+            "auroc": 0.822,
+            "fpr95": 0.7206
+          }
+        },
+        "near_vs_far": {
+          "near": {
+            "n": 149,
+            "auroc": 0.8847,
+            "fpr95": 0.745
+          },
+          "far": {
+            "n": 98,
+            "auroc": 0.9085,
+            "fpr95": 0.5612
+          }
+        }
+      },
+      "image": {
+        "score_type": "msp",
+        "tau_known": 0.9013,
+        "tau_unknown": 0.2768,
+        "candidates": {
+          "msp": {
+            "auroc": 0.873,
+            "fpr95": 0.7877
+          },
+          "energy": {
+            "auroc": 0.8612,
+            "fpr95": 0.7181
+          },
+          "cosine_knn": {
+            "auroc": 0.8188,
+            "fpr95": 0.6633
+          }
+        },
+        "near_vs_far": {
+          "near": {
+            "n": 134,
+            "auroc": 0.8633,
+            "fpr95": 0.7761
+          },
+          "far": {
+            "n": 469,
+            "auroc": 0.8757,
+            "fpr95": 0.791
+          }
+        }
+      }
+    },
+    "t10": {
+      "alpha": 0.1,
+      "audio": {
+        "qhat": 0.6775,
+        "val_coverage": 0.9022,
+        "mean_set_size": 1.018,
+        "size_0": 11,
+        "size_1": 420,
+        "size_ge2": 19
+      },
+      "image": {
+        "qhat": 0.8646,
+        "val_coverage": 0.9016,
+        "mean_set_size": 1.235,
+        "size_0": 0,
+        "size_1": 741,
+        "size_ge2": 174
+      }
+    },
+    "t11": {
+      "lambda": 0.0,
+      "tau_conflict": 0.45,
+      "tau_uncertainty": 0.7,
+      "tau_margin": 0.05,
+      "E_a_lo": -6.420373916625977,
+      "E_a_hi": -3.801462411880493,
+      "E_i_lo": -10.61081600189209,
+      "E_i_hi": -8.235437393188477,
+      "union_classes": [
+        "aleeta_curvicosta",
+        "anaxyrus_americanus",
+        "asian_common_toad",
+        "asian_elephant",
+        "asian_palm_civet",
+        "bengal_monitor",
+        "bonnet_macaque",
+        "canis_latrans",
+        "capreolus_capreolus",
+        "cicada_orni",
+        "common_tree_frog",
+        "cyclochila_australasiae",
+        "duttaphrynus_melanostictus",
+        "funambulus_palmarum",
+        "garden_lizard",
+        "gastrophryne_carolinensis",
+        "gastrophryne_olivacea",
+        "gaur",
+        "incilius_nebulifer",
+        "indian_bullfrog",
+        "indian_giant_squirrel",
+        "keeled_grass_skink",
+        "lithobates_catesbeianus",
+        "lithobates_clamitans",
+        "lithobates_pipiens",
+        "lithobates_sylvaticus",
+        "magicicada_cassini",
+        "magicicada_septendecim",
+        "microhyla_fissipes",
+        "muntiacus",
+        "nilgiri_langur",
+        "nilgiri_tahr",
+        "otospermophilus_beecheyi",
+        "palm_squirrel",
+        "pelophylax_nigromaculatus",
+        "pelophylax_ridibundus",
+        "psaltoda_plaga",
+        "pterophylla_camellifolia",
+        "rat_snake",
+        "russells_viper",
+        "sambar",
+        "sciurus_carolinensis",
+        "skipper_frog",
+        "spectacled_cobra",
+        "sus_scrofa",
+        "tamias_striatus",
+        "tamiasciurus_hudsonicus",
+        "tiger",
+        "vulpes_vulpes",
+        "wild_boar",
+        "yoyetta_celis"
+      ],
+      "audio_classes": [
+        "aleeta_curvicosta",
+        "anaxyrus_americanus",
+        "canis_latrans",
+        "capreolus_capreolus",
+        "cicada_orni",
+        "cyclochila_australasiae",
+        "duttaphrynus_melanostictus",
+        "funambulus_palmarum",
+        "gastrophryne_carolinensis",
+        "gastrophryne_olivacea",
+        "incilius_nebulifer",
+        "lithobates_catesbeianus",
+        "lithobates_clamitans",
+        "lithobates_pipiens",
+        "lithobates_sylvaticus",
+        "magicicada_cassini",
+        "magicicada_septendecim",
+        "microhyla_fissipes",
+        "muntiacus",
+        "otospermophilus_beecheyi",
+        "pelophylax_nigromaculatus",
+        "pelophylax_ridibundus",
+        "psaltoda_plaga",
+        "pterophylla_camellifolia",
+        "sciurus_carolinensis",
+        "sus_scrofa",
+        "tamias_striatus",
+        "tamiasciurus_hudsonicus",
+        "vulpes_vulpes",
+        "yoyetta_celis"
+      ],
+      "image_classes": [
+        "asian_common_toad",
+        "asian_elephant",
+        "asian_palm_civet",
+        "bengal_monitor",
+        "bonnet_macaque",
+        "common_tree_frog",
+        "garden_lizard",
+        "gaur",
+        "indian_bullfrog",
+        "indian_giant_squirrel",
+        "keeled_grass_skink",
+        "muntiacus",
+        "nilgiri_langur",
+        "nilgiri_tahr",
+        "palm_squirrel",
+        "rat_snake",
+        "russells_viper",
+        "sambar",
+        "skipper_frog",
+        "spectacled_cobra",
+        "tiger",
+        "wild_boar"
+      ],
+      "shared_val_species": [
+        "muntiacus"
+      ],
+      "n_simulated_pairs": 20,
+      "smartwilds_real_pairs": {
+        "n_pairs": 21,
+        "mean_conflict": 0.5291,
+        "mean_uncertainty": 0.0237
+      },
+      "ablation": {
+        "audio_only": {
+          "acc": 0.85,
+          "nll": 0.6487
+        },
+        "image_only": {
+          "acc": 0.8,
+          "nll": 0.6045
+        },
+        "static_sum": {
+          "acc": 0.8,
+          "nll": 0.5748
+        },
+        "qmf_sum": {
+          "acc": 0.8,
+          "nll": 0.5748
+        },
+        "tmc_only": {
+          "acc": 0.95,
+          "nll": 0.3139
+        },
+        "tmc_qmf": {
+          "acc": 0.95,
+          "nll": 0.3139
+        }
+      }
+    },
+    "t12": {
+      "external_vocab_families": 1643,
+      "external_vocab_genera": 77411,
+      "audio_val_unknown_vocab_coverage": {
+        "family_coverage": 1.0,
+        "genus_coverage": 1.0
+      },
+      "image_val_unknown_vocab_coverage": {
+        "family_coverage": 0.7778,
+        "genus_coverage": 0.7778
+      },
+      "audio_ab": {
+        "biolingual": {
+          "family_top1": 0.0081,
+          "family_top3": 0.0202,
+          "genus_top1": 0.0
+        },
+        "animalclap": {
+          "family_top1": 0.0,
+          "family_top3": 0.0,
+          "genus_top1": 0.0
+        },
+        "perch_train_proto": {
+          "family_top1": 0.5223,
+          "family_top3": 0.5911,
+          "genus_top1": 0.0
+        }
+      },
+      "audio_winner": "perch_train_proto",
+      "image_ab": {
+        "bioclip2_native_zs": {
+          "family_top1": 0.1625,
+          "family_top3": 0.2504,
+          "genus_top1": 0.1227
+        },
+        "bioclip2_train_proto": {
+          "family_top1": 0.1095,
+          "family_top3": 0.1725,
+          "genus_top1": 0.1078
+        }
+      },
+      "image_winner": "bioclip2_native_zs",
+      "traits_probe_val_acc": null
+    },
+    "t13": {
+      "image": {
+        "modality": "image",
+        "winner": "gcd_kmeans",
+        "gcd_kmeans": {
+          "acc_all": 0.6008,
+          "acc_old": 0.7311,
+          "acc_new": 0.4262,
+          "ami": 0.6632,
+          "nmi": 0.6879,
+          "ari": 0.307,
+          "k_new": 4
+        },
+        "hdbscan": {
+          "acc_all": 0.5823,
+          "acc_old": 0.741,
+          "acc_new": 0.3532,
+          "ami": 0.6714,
+          "nmi": 0.7039,
+          "ari": 0.2875,
+          "noise_frac": 0.0494
+        }
+      },
+      "audio": {
+        "modality": "audio",
+        "winner": "hdbscan",
+        "gcd_kmeans": {
+          "acc_all": 0.8422,
+          "acc_old": 0.8222,
+          "acc_new": 0.915,
+          "ami": 0.8309,
+          "nmi": 0.8672,
+          "ari": 0.8106,
+          "k_new": 4
+        },
+        "hdbscan": {
+          "acc_all": 0.8006,
+          "acc_old": 0.7311,
+          "acc_new": 0.9271,
+          "ami": 0.8276,
+          "nmi": 0.8623,
+          "ari": 0.7945,
+          "noise_frac": 0.0588
+        }
+      }
+    }
+  }
+}

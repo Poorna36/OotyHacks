@@ -1,0 +1,14 @@
+{
+  "audio_tau_noise": 0.7,
+  "audio_val_noise_precision": 0.9277,
+  "audio_val_noise_recall": 0.9704,
+  "audio_val_noise_f1": 0.9486,
+  "insect_chorus_biological_rate": 0.9963,
+  "image_tau_noise": 0.93,
+  "image_noise_precision": 0.5532,
+  "image_noise_recall": 0.6842,
+  "image_noise_f1": 0.6118,
+  "image_known_animal_recall": 0.9956,
+  "image_val_unknown_animal_recall": 0.9022,
+  "image_gate_features": "bioclip2 embedding + quality"
+}

@@ -1,0 +1,70 @@
+{
+  "audio": {
+    "score_type": "energy",
+    "threshold_score_type": "energy",
+    "tau_known": 7.546087,
+    "tau_unknown": 7.546087,
+    "threshold_rule": "val grid search, balanced accuracy with ambiguous = half credit",
+    "val_bucket_objective": 0.8326,
+    "candidates": {
+      "msp": {
+        "auroc": 0.8581,
+        "fpr95": 0.6842
+      },
+      "energy": {
+        "auroc": 0.8941,
+        "fpr95": 0.6721
+      },
+      "cosine_knn": {
+        "auroc": 0.822,
+        "fpr95": 0.7206
+      }
+    },
+    "near_vs_far": {
+      "near": {
+        "n": 149,
+        "auroc": 0.8847,
+        "fpr95": 0.745
+      },
+      "far": {
+        "n": 98,
+        "auroc": 0.9085,
+        "fpr95": 0.5612
+      }
+    }
+  },
+  "image": {
+    "score_type": "msp",
+    "threshold_score_type": "msp",
+    "tau_known": 0.922911,
+    "tau_unknown": 0.922911,
+    "threshold_rule": "val grid search, balanced accuracy with ambiguous = half credit",
+    "val_bucket_objective": 0.8403,
+    "candidates": {
+      "msp": {
+        "auroc": 0.873,
+        "fpr95": 0.7877
+      },
+      "energy": {
+        "auroc": 0.8612,
+        "fpr95": 0.7181
+      },
+      "cosine_knn": {
+        "auroc": 0.8188,
+        "fpr95": 0.6633
+      }
+    },
+    "near_vs_far": {
+      "near": {
+        "n": 134,
+        "auroc": 0.8633,
+        "fpr95": 0.7761
+      },
+      "far": {
+        "n": 469,
+        "auroc": 0.8757,
+        "fpr95": 0.791
+      }
+    }
+  }
+}

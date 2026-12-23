@@ -24,6 +24,7 @@ __pycache__/
 node_modules/
 dist/
 build/
+!ooty_data/build/
 coverage/
 playwright-report/
 test-results/

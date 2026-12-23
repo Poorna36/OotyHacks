@@ -1,27 +1,31 @@
 # Copy to ../config/splits.yaml. Rules are explained in ../dataExtraction/04-names-and-splits.md.
+# Species scope (Dataset Plan v5): mammals, reptiles, amphibians (images + audio) and insects (audio). Birds = auxiliary only.
 seed: 2026
 
 audio:
-  known: { count: 40, min_good_clips: 25, min_recordists: 3, cap: 25, split: [0.6, 0.2, 0.2] }
-  unknown_candidate: { min_good_clips: 10, min_recordists: 2, cap: 25 }
-  test_unknown: { near: 6, far: 6, reserve_endemics: 2 }
-  val_unknown: { near: 2, far: 2, genus_disjoint_from_test: true }
-  aux: { max_species: 60, cap: 10, exclude_unknown_genera: true }
-  good_rating_min: 3
-  prefer_max_duration_s: 60
-  endemics:                       # Western Ghats / Nilgiri endemics to look for in BirdCLEF (edit freely; matched on the GBIF accepted key, so synonyms are fine)
-    - Anthus nilghiriensis        # Nilgiri Pipit
-    - Eumyias albicaudatus        # Nilgiri Flycatcher
-    - Montecincla cachinnans      # Nilgiri Laughingthrush
-    - Columba elphinstonii        # Nilgiri Wood-Pigeon
-    - Sholicola major             # Nilgiri Sholakili
-    - Sholicola albiventris       # White-bellied Sholakili
-    - Ochromela nigrorufa         # Black-and-orange Flycatcher
-    - Montecincla fairbanki       # Palani Laughingthrush
-    - Schoenicola platyurus       # Broad-tailed Grassbird
-    - Ocyceros griseus            # Malabar Grey Hornbill
-    - Psilopogon viridis          # White-cheeked Barbet
-    - Psittacula columboides      # Malabar Parakeet
+  classes: [Amphibia, Mammalia, Insecta]       # reptiles are image-only; birds are auxiliary
+  exclude_orders: [Chiroptera]                 # bats: ultrasonic echolocation
+  reserved_only_classes: [Reptilia]            # kept only for reserved_test_unknown (gecko calls); never known, val or aux
+  prefer_source: inat                          # AnimalCLAP rows with direct iNaturalist URLs
+  known: { count: 30, quotas: { Amphibia: 12, Mammalia: 10, Insecta: 8 }, min_clips: 25, min_groups: 3, cap: 40, split: [0.6, 0.2, 0.2] }
+  unknown_candidate: { min_clips: 5, cap: 25 }
+  test_unknown: { near: 6, far: 6 }
+  val_unknown: { near: 2, far: 2, genus_disjoint_from_test: true, non_indian: true }
+  aux: { birds_max_species: 60, other_max_species: 20, cap: 10, exclude_unknown_genera: true }
+  max_duration_s: 60
+  shared_known:                                # known in BOTH modalities -> real fusion pairs
+    - Duttaphrynus melanostictus               # Asian common toad
+    - Sus scrofa                               # wild boar
+    - Muntiacus muntjak                        # Indian muntjac (iNat: M. vaginalis; joined on accepted key)
+    - Rusa unicolor                            # sambar
+    - Funambulus palmarum                      # three-striped palm squirrel
+  reserved_test_unknown:                       # Indian / Western Ghats species with few clips (edit freely)
+    - Raorchestes                              # bush frogs (genus level)
+    - Nyctibatrachus                           # night frogs (endemic family, genus level)
+    - Uperodon
+    - Hemidactylus                             # gecko calls (reptile, far)
+  wg_families: [Bufonidae, Dicroglossidae, Rhacophoridae, Nyctibatrachidae, Micrixalidae, Microhylidae, Ranidae,
+                Sciuridae, Cervidae, Suidae, Canidae, Cercopithecidae, Gryllidae, Tettigoniidae, Cicadidae]
 
 images:
   known_wcs:
@@ -32,18 +36,42 @@ images:
     - { key: tiger, scientific: Panthera tigris, cap: 150 }
     - { key: asian_palm_civet, scientific: Paradoxurus hermaphroditus, cap: 150 }
   known_inat:
-    - { key: nilgiri_tahr, scientific: Nilgiritragus hylocrius, cap: 100, widen_country: false }
-    - { key: nilgiri_langur, scientific: Semnopithecus johnii, cap: 100 }
-    - { key: indian_giant_squirrel, scientific: Ratufa indica, cap: 100 }
-    - { key: gaur, scientific: Bos gaurus, cap: 100, verbatim_filter: "Bos gaurus" }
+    # mammals
+    - { key: nilgiri_tahr, scientific: Nilgiritragus hylocrius, cap: 120, widen_country: false }
+    - { key: nilgiri_langur, scientific: Semnopithecus johnii, cap: 120 }
+    - { key: indian_giant_squirrel, scientific: Ratufa indica, cap: 120 }
+    - { key: gaur, scientific: Bos gaurus, cap: 120, verbatim_filter: "Bos gaurus" }
+    - { key: bonnet_macaque, scientific: Macaca radiata, cap: 120 }
+    - { key: palm_squirrel, scientific: Funambulus palmarum, cap: 120 }
+    # reptiles
+    - { key: bengal_monitor, scientific: Varanus bengalensis, cap: 120, also_swg_traps: true }
+    - { key: garden_lizard, scientific: Calotes versicolor, cap: 120 }
+    - { key: rat_snake, scientific: Ptyas mucosa, cap: 120 }
+    - { key: spectacled_cobra, scientific: Naja naja, cap: 120 }
+    - { key: russells_viper, scientific: Daboia russelii, cap: 120 }
+    - { key: keeled_grass_skink, scientific: Eutropis carinata, cap: 120 }
+    # amphibians
+    - { key: asian_common_toad, scientific: Duttaphrynus melanostictus, cap: 120 }
+    - { key: indian_bullfrog, scientific: Hoplobatrachus tigerinus, cap: 120 }
+    - { key: common_tree_frog, scientific: Polypedates maculatus, cap: 120 }
+    - { key: skipper_frog, scientific: Euphlyctis cyanophlyctis, cap: 120 }
   val_unknown:
-    - { key: southern_pig_tailed_macaque, scientific: Macaca nemestrina, cap: 100 }
-    - { key: malayan_porcupine, scientific: Hystrix brachyura, cap: 100 }
-    - { key: mainland_serow, scientific: Capricornis sumatraensis, cap: 100 }
+    - { key: malayan_porcupine, scientific: Hystrix brachyura, cap: 100, source: wcs }
+    - { key: mainland_serow, scientific: Capricornis sumatraensis, cap: 100, source: wcs }
+    - { key: gartersnake, scientific: Thamnophis, cap: 100, source: small_animals }
+    - { key: mole_salamander, scientific: Ambystoma, cap: 100, source: small_animals }
   test_unknown:
-    - { key: leopard, scientific: Panthera pardus, cap: 100, kind: near }
-    - { key: leopard_cat, scientific: Prionailurus bengalensis, cap: 100, kind: near }
-    - { key: small_indian_civet, scientific: Viverricula indica, cap: 100, kind: near }
-    - { key: dhole, scientific: Cuon alpinus, cap: 100, kind: far }
+    - { key: leopard, scientific: Panthera pardus, cap: 100, kind: near, source: wcs }
+    - { key: leopard_cat, scientific: Prionailurus bengalensis, cap: 100, kind: near, source: wcs }
+    - { key: small_indian_civet, scientific: Viverricula indica, cap: 100, kind: near, source: wcs }
+    - { key: wg_flying_lizard, scientific: Draco dussumieri, cap: 100, kind: near, source: inat }
+    - { key: malabar_gliding_frog, scientific: Rhacophorus malabaricus, cap: 100, kind: near, source: inat }
+    - { key: dhole, scientific: Cuon alpinus, cap: 100, kind: far, source: wcs }
+    - { key: indian_rock_python, scientific: Python molurus, cap: 100, kind: far, source: inat }
+    - { key: night_frogs, scientific: Nyctibatrachus, cap: 100, kind: far, source: inat, rank: genus }
+  discovery_demo:
+    - { key: horsfields_spiny_lizard, scientific: Salea horsfieldii, source: inat }
+    - { key: nilgiri_marten, scientific: Martes gwatkinsii, source: inat }
+  herp_trap_test: { source: small_animals, total: 300, genus_disjoint_from_unknowns: true }
   noise: { empty_day: 300, empty_night: 300, exclude_human: true }
   location_split: [0.6, 0.2, 0.2]

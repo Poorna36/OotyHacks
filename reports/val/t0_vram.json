@@ -1,0 +1,47 @@
+{
+  "cuda_available": true,
+  "device_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "models": {
+    "bioclip2": {
+      "shape": [
+        1,
+        768
+      ],
+      "peak_vram_gb": 0.882
+    },
+    "megadetector_v6": {
+      "version": "MDV6-yolov10-c",
+      "peak_vram_gb": 0.105
+    },
+    "animalclap": {
+      "shape": [
+        1,
+        512
+      ],
+      "peak_vram_gb": 0.35
+    },
+    "biolingual": {
+      "shape": [
+        1,
+        512
+      ],
+      "peak_vram_gb": 0.35
+    },
+    "perch2_onnx": {
+      "emb_shape": [
+        1,
+        1536
+      ],
+      "logits_shape": [
+        1,
+        14795
+      ],
+      "providers": [
+        "CPUExecutionProvider"
+      ],
+      "peak_vram_gb": 0.0
+    }
+  },
+  "max_peak_vram_gb": 0.882,
+  "vram_ok": true
+}

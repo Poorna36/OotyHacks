@@ -8,7 +8,7 @@
 Wildlife acoustic recordings · environmental noise recordings · camera-trap imagery · species reference and taxonomic information · acoustic signal features (tables) · ecological and environmental metadata. It warns of incomplete records, inconsistent formats, unlabelled observations, imbalanced species and misleading environmental signals.
 
 ## Principle
-The organiser data goes through **the same pipeline** (manifest → names → checks → silver → gold → API). Only a thin adapter per file type is new. When it lands it becomes the **primary** data; D1–D7 become the reference bank, extra training data and our benchmark.
+The organiser data goes through **the same pipeline** (manifest → names → checks → silver → gold → API). Only a thin adapter per file type is new. When it lands it becomes the **primary** data; D1–D12 become the reference bank, extra training data and our benchmark.
 
 ## Steps and timing
 | Time | Step | Command / action | Output |
@@ -32,6 +32,6 @@ The organiser data goes through **the same pipeline** (manifest → names → ch
 
 ## Rules
 - Never edit the copied files; all cleaning happens in silver with a reason per change (shown on Data health).
-- Keep our frozen BirdCLEF/WCS splits for the benchmark numbers; organiser data is evaluated with its own labels (and the organisers' protocol, if they give one).
+- Keep our frozen v5 splits (AnimalCLAP/InsectSet audio, WCS/SWG/iNat images) for the benchmark numbers; organiser data is evaluated with its own labels (and the organisers' protocol, if they give one).
 - If a format is unexpected, profile it first and write the smallest adapter that fills the manifest; don't build a general solution in the time box.
 - Report what was messy (missing %, duplicates, inconsistent labels) — that is the requirement-4A story.

@@ -1,0 +1,17 @@
+[project]
+name = "ooty-beyond-canopy"
+version = "0.1.0"
+requires-python = ">=3.12"
+description = "Beyond the Canopy data extraction and multimodal biodiversity discovery pipeline"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

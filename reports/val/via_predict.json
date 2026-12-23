@@ -1,0 +1,137 @@
+{
+  "split": "val",
+  "path": "via_predict",
+  "n_files": 2718,
+  "n_predicted": 2718,
+  "audio": {
+    "bucket_confusion": {
+      "labels": [
+        "known",
+        "unfamiliar_biological",
+        "noise",
+        "ambiguous"
+      ],
+      "rows_true": [
+        [
+          383,
+          67,
+          0,
+          0
+        ],
+        [
+          46,
+          201,
+          0,
+          0
+        ],
+        [
+          1,
+          8,
+          294,
+          0
+        ]
+      ]
+    },
+    "bucket_macro_f1": 0.8747,
+    "known": {
+      "n": 450,
+      "top1": 0.8867,
+      "macro_f1": 0.8734,
+      "bucket_known_rate": 0.8511,
+      "end_to_end_correct": 0.7933,
+      "ece": 0.0403,
+      "conformal_coverage": 0.9022
+    },
+    "unknown": {
+      "n": 247,
+      "auroc": 0.8939,
+      "fpr95": 0.6721,
+      "flagged_unfamiliar_rate": 0.8138,
+      "near": {
+        "n": 149,
+        "auroc": 0.8846,
+        "fpr95": 0.745
+      },
+      "far": {
+        "n": 98,
+        "auroc": 0.9079,
+        "fpr95": 0.5612
+      },
+      "placement_on_flagged": {
+        "family_acc": 0.4527,
+        "n": 201
+      }
+    },
+    "noise": {
+      "n": 303,
+      "precision": 0.9274,
+      "recall": 0.9703
+    },
+    "probe_animal_not_noise_rate": 0.7604
+  },
+  "image": {
+    "bucket_confusion": {
+      "labels": [
+        "known",
+        "unfamiliar_biological",
+        "noise",
+        "ambiguous"
+      ],
+      "rows_true": [
+        [
+          640,
+          261,
+          4,
+          0
+        ],
+        [
+          18,
+          525,
+          60,
+          0
+        ],
+        [
+          0,
+          36,
+          78,
+          0
+        ]
+      ]
+    },
+    "bucket_macro_f1": 0.7217,
+    "known": {
+      "n": 905,
+      "top1": 0.8508,
+      "macro_f1": 0.8522,
+      "bucket_known_rate": 0.7072,
+      "end_to_end_correct": 0.7028,
+      "ece": 0.027,
+      "conformal_coverage": 0.9006
+    },
+    "unknown": {
+      "n": 603,
+      "auroc": 0.8716,
+      "fpr95": 0.791,
+      "flagged_unfamiliar_rate": 0.8706,
+      "near": {
+        "n": 134,
+        "auroc": 0.8617,
+        "fpr95": 0.7836
+      },
+      "far": {
+        "n": 469,
+        "auroc": 0.8744,
+        "fpr95": 0.7932
+      },
+      "placement_on_flagged": {
+        "family_acc": 0.179,
+        "n": 525
+      }
+    },
+    "noise": {
+      "n": 114,
+      "precision": 0.5493,
+      "recall": 0.6842
+    }
+  }
+}

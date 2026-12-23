@@ -1,0 +1,51 @@
+{
+  "ab_table": {
+    "perch2": {
+      "dim": 1536,
+      "val_known_macro_f1": 0.8868,
+      "val_unknown_auroc": 0.8374,
+      "clean_val_known_macro_f1": 0.7996,
+      "clean_val_unknown_auroc": 0.8332,
+      "n_clean_val_known": 38,
+      "n_clean_val_unknown": 74
+    },
+    "animalclap": {
+      "dim": 512,
+      "val_known_macro_f1": 0.7934,
+      "val_unknown_auroc": 0.6855,
+      "clean_val_known_macro_f1": 0.4762,
+      "clean_val_unknown_auroc": 0.6241,
+      "n_clean_val_known": 38,
+      "n_clean_val_unknown": 74
+    },
+    "biolingual": {
+      "dim": 512,
+      "val_known_macro_f1": 0.859,
+      "val_unknown_auroc": 0.7253,
+      "clean_val_known_macro_f1": 0.7143,
+      "clean_val_unknown_auroc": 0.6899,
+      "n_clean_val_known": 38,
+      "n_clean_val_unknown": 74
+    },
+    "perch2+biolingual": {
+      "dim": 2048,
+      "val_known_macro_f1": 0.8968,
+      "val_unknown_auroc": 0.8048,
+      "clean_val_known_macro_f1": 0.741,
+      "clean_val_unknown_auroc": 0.7681,
+      "n_clean_val_known": 38,
+      "n_clean_val_unknown": 74
+    },
+    "perch2+animalclap": {
+      "dim": 2048,
+      "val_known_macro_f1": 0.8963,
+      "val_unknown_auroc": 0.7859,
+      "clean_val_known_macro_f1": 0.741,
+      "clean_val_unknown_auroc": 0.7329,
+      "n_clean_val_known": 38,
+      "n_clean_val_unknown": 74
+    }
+  },
+  "winner": "perch2",
+  "note": "AnimalCLAP evaluated with AGENTS fix 6 clean-val filter (excluding AnimalCLAP train split)."
+}

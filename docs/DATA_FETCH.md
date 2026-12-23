@@ -82,7 +82,7 @@ curl -L -A "ooty-hacks-research/0.1" -o data/bronze/animalclap/all_metadata.csv 
   https://huggingface.co/datasets/risashinoda/animalclap-dataset/resolve/main/all_metadata.csv
 curl -L -A "ooty-hacks-research/0.1" -o data/bronze/animalclap/species_traits.csv \
   https://huggingface.co/datasets/risashinoda/animalclap-dataset/resolve/main/species_traits.csv
-#   → filter class ∈ {Amphibia, Mammalia, Insecta}, drop Chiroptera, prefer source == inat
+#   → filter class ∈ {Amphibia, Mammalia, Insecta}, drop Chiroptera, prefer source == inat (plus reserved gecko calls as a test-unknown)
 # InsectSet459 annotation CSV (Hugging Face mirror academic-datasets/InsectSet459, or Zenodo v1.1)
 # LILA taxonomy mapping (which camera-trap datasets hold which species)
 curl -A "ooty-hacks-research/0.1" -o data/bronze/lila_taxonomy.csv https://lila.science/public/lila-taxonomy-mapping_release.csv

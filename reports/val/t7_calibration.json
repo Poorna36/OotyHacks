@@ -1,0 +1,12 @@
+{
+  "audio": {
+    "temperature": 0.4774,
+    "ece_before": 0.2439,
+    "ece_after": 0.0236
+  },
+  "image": {
+    "temperature": 0.4383,
+    "ece_before": 0.2116,
+    "ece_after": 0.0198
+  }
+}

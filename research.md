@@ -20,7 +20,17 @@ This section explains **everything** we researched and decided: the problem, whi
 **Companion files** (in the `ooty` project folder):
 - `dataExtraction/` — exact, step-by-step specs for downloading every dataset (keys, commands, checks, fallbacks).
 - `frontendDocs/` — the dashboard plan, design system, data contract, fusion maths and 24 spec cards.
-- `docs/` — the PDFs reviewed by the team: *Final Dataset Plan v2*, *Data & Training Blueprint v3* and *v4* (v4 is current), *Model Review — ARL & AnimalCLAP*. The *Data Extraction Plan* PDF is in `dataExtraction/`.
+- `docs/` — the PDFs reviewed by the team: *Final Dataset Plan v2*, *Data & Training Blueprint v3* and *v4* (v4 is current), *Model Review — ARL & AnimalCLAP*. The *Data Extraction Plan* PDF belongs with `dataExtraction/`. PDFs are shared outside git, not stored in this repository.
+
+> **Update — Dataset Plan v5 (wildlife targets), 19 Dec 2026.** The team moved the **target species from birds to camera-visible wildlife**: **mammals, reptiles and amphibians** (images and audio) plus **insects** (audio). Full plan: `docs/DATASET_PLAN_v5_Wildlife.md`. What changes in this file:
+> - **Audio known/unknown species** now come from **AnimalCLAP audio** (Amphibia 42,139 recordings / 557 species; Mammalia 11,322 / 350; Insecta 18,970 / 298, checked live) and **InsectSet459** (26,298 files, 459 Orthoptera + cicada species, CC-BY/CC0). Bats are excluded (ultrasonic). Reptiles are image-only (AnimalCLAP has only 114 reptile recordings).
+> - **BirdCLEF 2024 stays, with a new role:** ≤ 60 auxiliary (non-target) bird species for outlier exposure, plus the 150 Western Ghats soundscapes for self-training and the demo.
+> - **Images** add Indian reptiles and amphibians from iNaturalist (Bengal monitor, garden lizard, rat snake, cobra, Russell's viper, skink; toad, bullfrog, tree frog, skipper frog), extra mammals, LILA **SWG** (Bengal monitor in traps) and **California/Ohio/Indiana Small Animals** (herps in real trap frames). PIR camera traps trigger poorly on cold-blooded animals, so herps are trained on photos and tested on trap frames.
+> - **Shared species across modalities** (Asian common toad, wild boar, muntjac, sambar, palm squirrel) give real species-level fusion pairs, which the bird-audio / mammal-image plan could not.
+> - **Location prior:** the bird-only BirdNET Geomodel is dropped; GBIF record density per class + DEM elevation is the prior (SINR as a stretch goal).
+> - **Insect choruses** are broadband like rain, so the noise gate must use periodicity/pulse rate, not only spectral flatness.
+>
+> Sections P0, P5, P7, P9 and P12 below are updated. Earlier sections (P3, P18–P20) are kept as the historical record of how the plan evolved; their bird-specific details describe the v4 plan.
 
 ## Contents
 - [P0. Summary on one page](#p0-summary-on-one-page)
@@ -60,8 +70,9 @@ This section explains **everything** we researched and decided: the problem, whi
 |---|---|
 | **Perch 2.0** (Google DeepMind) as the frozen audio encoder | Best published results on both bioacoustics benchmarks (BirdSet ROC-AUC 0.908, BEANS accuracy 0.841); best at clustering and new classes in an independent 15-model comparison |
 | **MegaDetector → BioCLIP 2** for camera traps | MegaDetector removes empty frames and finds every animal; BioCLIP 2 leads camera-trap benchmarks (zero-shot 53.9 vs 31.7 for BioCLIP) and understands taxonomy text |
-| **BirdCLEF 2024** as the core audio dataset | 182 Western Ghats bird species and 8,444 unlabelled Western Ghats soundscapes — the only large public audio set from our region |
-| **WCS Camera Traps** (real trap photos) + **iNaturalist** only for 4 Nilgiri endemics | Real night, blur, occlusion and ~592k empty frames — exactly what the judges score; iNat photos are too clean |
+| **AnimalCLAP audio + InsectSet459** as the core audio datasets (v5) | Tens of thousands of labelled frog, mammal and insect recordings with full taxonomy and licences; matches the camera-visible target taxa |
+| **BirdCLEF 2024** for auxiliary birds + soundscapes (v5 role) | 8,444 unlabelled Western Ghats soundscapes — the only large public audio set from our region; birds become non-target outliers |
+| **WCS Camera Traps** (real trap photos) + **iNaturalist** for Nilgiri endemics, reptiles and amphibians + **LILA SWG / Small Animals** for herps in real traps (v5) | Real night, blur, occlusion and ~592k empty frames — exactly what the judges score; iNat photos are too clean |
 | **GBIF Nilgiris download** (748,666 records) + **DEM elevation** + **IUCN via GBIF** | Real "who was seen where and when" for the ecology check; only 0.27% of GBIF rows have an elevation, so we look it up from a terrain model |
 | **ESC-50**, regrouped | Noise bank (rain, wind, engines) — but crickets and chirping birds are biological and must not be "noise" |
 | **SmartWilds** (real synchronised audio + camera, CC0) | The only openly licensed paired data: used to fit and test the fusion, not to train species |
@@ -185,24 +196,27 @@ The "AI + datasets" theme gets its own deliverable: a cleaned, documented benchm
 ## P5. Datasets
 
 ### P5.1 What we needed
-One dataset per job: (1) labelled audio of local species, (2) unlabelled local soundscapes for self-supervised learning and clustering, (3) noise, (4) real camera-trap images including bad ones, (5) where/when species occur, (6) elevation, (7) threat status, (8) real *paired* audio + camera data to test fusion, (9) text data for the sponsor's tools.
+One dataset per job: (1) labelled audio of target species (frogs, mammals, insects in v5), (2) unlabelled local soundscapes for self-supervised learning and clustering, (3) noise, (4) real camera-trap images including bad ones, (5) where/when species occur, (6) elevation, (7) threat status, (8) real *paired* audio + camera data to test fusion, (9) text data for the sponsor's tools.
 
 ### P5.2 The final stack
 
 | ID | Dataset | Role | What we pull | Licence | Status |
 |---|---|---|---|---|---|
-| D1 | **BirdCLEF 2024** (Kaggle) | Known, unknown and auxiliary birds; unlabelled Western Ghats soundscapes | ≈ 2,000 clips at default caps (budget ≤ 3.7k) + 150 soundscapes, ≈ 1.5 GB | Competition rules; per-clip Xeno-canto licence; never re-host | Core |
+| D1 | **BirdCLEF 2024** (Kaggle) | **Auxiliary (non-target) birds**; unlabelled Western Ghats soundscapes | ≤ 600 clips + 150 soundscapes, ≈ 1 GB | Competition rules; per-clip Xeno-canto licence; never re-host | Core (v5 role) |
 | D2 | **ESC-50**, regrouped | Noise bank; out-of-taxon probes | All 2,000 clips, 0.6 GB | CC BY-NC 3.0 | Core |
 | D3 | **GBIF**, Nilgiris core box | Location/month/elevation priors; species list; messy-data demo; Adaption input | 748,666 rows | Per dataset; cite the download DOI | Core |
 | D4 | **WCS Camera Traps** (LILA) | Real camera traps: known/unknown mammals, empty and night frames | ≈ 2.3k frames, ≈ 1 GB | CDLA-Permissive 1.0 | Core |
-| D5 | **iNaturalist** via GBIF | 4 Nilgiri endemics missing from WCS | 4 × 100 photos | CC0 / CC-BY / CC-BY-NC per photo | Core |
+| D5 | **iNaturalist** via GBIF | Indian mammals, reptiles, amphibians missing from WCS (known, unknown, demo) | ~25 species × ≤ 120 photos | CC0 / CC-BY / CC-BY-NC per photo | Core (widened in v5) |
 | D6 | **IUCN** via the GBIF API | Threat weight in the priority score | One category per species | Use only; don't redistribute | Core |
 | D7 | **Elevation** (Open-Meteo, Copernicus DEM) | Elevation for every coordinate | Unique coordinates | Free; credit Copernicus | Core |
 | D8 | **Adaption corpora** | Explanations, preference pairs, data-quality report, Tamil | 1,000 + 500 rows | Ours; labelled synthetic | Core (sponsor) |
 | D9 | **SmartWilds** | Real synchronised audio + camera: fit and test fusion | 24 h slice ≈ 0.45 GB | CC0 | Core since v4 |
+| D10 | **AnimalCLAP audio** | Known, unknown and auxiliary frogs, mammals (no bats), insects | ≈ 2,000 clips trimmed to ≤ 60 s | Mostly CC-BY-NC per clip; never re-host | Core (v5) |
+| D11 | **InsectSet459** | Insect (Orthoptera, cicada) species | ≈ 400 clips of 26,298 | CC-BY / CC0 | Core (v5) |
+| D12 | **LILA SWG + Small Animals** | Bengal monitor and herps in real trap frames; herp val-unknowns; trap-domain test | ≈ 800 frames | Per dataset (verify) | Core (v5) |
 | O1 | **Organiser data** (12:00) | Becomes the primary data | ? | Organiser terms | Event day |
 
-Total workspace ≈ 5.8 GB including model weights for AnimalCLAP and BioLingual; keep ≥ 20 GB free with the Python environment.
+Total workspace ≈ 7.5 GB in v5 (≈ 5.8 GB in v4) including model weights for AnimalCLAP and BioLingual; keep ≥ 20 GB free with the Python environment.
 
 ### P5.3 Each dataset explained
 
@@ -332,8 +346,8 @@ All encoders stay **frozen**: we only compute embeddings once and train small he
 | **Perch 2.0** (Google DeepMind, 2025) | Main audio encoder: 1,536-d embedding per 5 s window at 32 kHz, plus logits for ~14.6k species | Trained on 1.54M recordings of 14,597 species including insects, amphibians and mammals, so non-bird unknowns still get meaningful embeddings. Best published results with no fine-tuning: **BirdSet ROC-AUC 0.908** (Perch 1.0: 0.839), **BEANS accuracy 0.841, mAP 0.504** (NatureLM-audio's BEANS mAP: 0.148). Kather et al. 2025 compared 15 audio extractors: Perch and BirdNET rank first "by a large margin" at clustering and recognising new classes; self-supervised models all scored < 0.31 AMI on birds. Available through `bioacoustics-model-zoo` (MIT) as ONNX on CPU, ≈ 4× faster than TensorFlow, one-line `embed()` |
 | **MegaDetector** (Pytorch-Wildlife) | Finds animals, people and vehicles in camera-trap frames; filters empty frames; one box per animal (multi-animal scenes) | The standard camera-trap detector; gives the crops BioCLIP 2 classifies and the box-coverage quality feature |
 | **BioCLIP 2** (Imageomics, 2025; ViT-L/14) | Image encoder on crops + zero-shot taxonomy (can guess a genus or family for an unseen species) | Camera-trap benchmark over 5 LILA sets: **zero-shot 53.9** vs BioCLIP 31.7 and SigLIP 33.7; **5-shot 67.7** vs DINOv3 63.3. NCM-Agreement (2025) reached AUROC 93.41 / 95.35 for open-set recognition with frozen BioCLIP 2 on LILA camera traps. Scout (2026): BioCLIP 2 zero-shot 64–85% on real deployments |
-| **AnimalCLAP** (ICASSP 2026) *or* **BioLingual** — one-hour A/B decides | Taxonomy-and-traits head for unfamiliar audio: "most likely family Muscicapidae, genus *Sholicola*?", plus traits (nocturnal? migratory?) | AnimalCLAP: on 300 unseen species, top-1 **27.6** / top-5 **53.5** vs general CLAP 1.61 / 5.19; MIT weights (619 MB) and a `species_traits.csv` released. BioLingual: **68.9%** zero-shot top-1 on 1,143 species; one-line Hugging Face pipeline (615 MB). Details in P20 |
-| **BirdNET Geomodel** | Bird location prior: (latitude, longitude, week) → probability for each of 12,012 species | Works at Nilgiris resolution, unlike SpeciesNet's country-level filter. Its card calls it "a prior, not a range map" — exactly how we use it (flag-only). Mammal priors come from GBIF record density |
+| **AnimalCLAP** (ICASSP 2026) *or* **BioLingual** — one-hour A/B decides | Taxonomy-and-traits head for unfamiliar audio: "most likely family Rhacophoridae, genus *Raorchestes*?", plus traits (nocturnal? arboreal?) | AnimalCLAP: on 300 unseen species, top-1 **27.6** / top-5 **53.5** vs general CLAP 1.61 / 5.19; MIT weights (619 MB) and a `species_traits.csv` released. BioLingual: **68.9%** zero-shot top-1 on 1,143 species; one-line Hugging Face pipeline (615 MB). Details in P20 |
+| ~~BirdNET Geomodel~~ → **GBIF density per class + DEM** (v5) | Location prior for mammals, reptiles, amphibians and insects | The Geomodel covers birds only, which are non-target in v5. GBIF Nilgiris records per class (mammals 3,940; reptiles and amphibians fewer) with DEM elevation envelopes, shown with wide uncertainty; flag-only. **SINR** (all-taxa range model) is a stretch goal |
 
 ### P7.2 Considered and not used
 
@@ -376,26 +390,29 @@ Three layers, every step scripted and re-runnable. **Bronze** = raw files exactl
 
 **Why three groups, not two.** OpenOOD v1.5 found that "no single method consistently outperforms others", and Open-Insect (36–38 methods) agrees. So we must *choose* the open-set method and thresholds on some unknowns — but if we choose them on the test unknowns, that is leakage. Hence: **known** (train), **validation-unknown** (only for choosing the method and thresholds; never reported), **test-unknown** (sealed until the final numbers).
 
-**Audio (BirdCLEF 2024, 182 species).** Fixed seed 2026, deterministic.
+**Audio (v5: AnimalCLAP frogs/mammals/insects + InsectSet459).** Fixed seed 2026, deterministic. Full algorithm: `dataExtraction/04-names-and-splits.md` §2.
 
 | Role | Count | Rule |
 |---|---|---|
-| Known | 40 | Top species by clips with rating ≥ 3 (and ≥ 3 recordists); cap 25 clips each; split 60/20/20 **grouped by recordist** |
-| Validation-unknown | 4 | 2 near + 2 far, genus-disjoint from the test unknowns |
-| Test-unknown | 12 | 6 **near** (genus or family shared with a known species) + 6 **far** (family absent); **≥ 2 Nilgiri endemics** if present (e.g. Nilgiri Pipit, VU) — so the demo's "discovery" is a real local bird |
-| Auxiliary outliers | ≤ 60 | From the remaining species, minus every genus in either unknown set; 10 clips each; used only for outlier exposure |
-| Probes | — | ESC-50 animals, crickets, chirping birds (out-of-taxon) |
-| Soundscapes | 150 | 120 for self-training and clustering; 30 held back for the demo |
+| Known | ≈ 30 | Class quotas ≈ 12 Amphibia, 10 Mammalia, 8 Insecta; ≥ 25 clips and ≥ 3 recordists; cap 40 clips each; split 60/20/20 **grouped by recordist**. Shared cross-modal species (Asian common toad, wild boar, muntjac, sambar, palm squirrel) first |
+| Validation-unknown | 4 | 2 near + 2 far, non-Indian, genus-disjoint from the test unknowns |
+| Test-unknown | 12 | 6 **near** + 6 **far**; reserved Indian/Western Ghats species with few clips (bush frogs *Raorchestes*, night frogs *Nyctibatrachus*, *Uperodon*, gecko calls) — so the demo's "discovery" is a real local animal |
+| Auxiliary outliers | ≤ 80 | ≤ 60 BirdCLEF bird species + ≤ 20 non-target insects/frogs, minus every genus in either unknown set; 10 clips each; outlier exposure only |
+| Probes | — | ESC-50 animals (frog, insects), crickets; chirping birds as non-target biological |
+| Soundscapes | 150 | BirdCLEF Western Ghats: 120 for self-training and clustering; 30 held back for the demo |
 
-*Why genus-disjoint auxiliaries:* Open-Insect found extra "outlier" training data helps only if it is diverse and excludes every genus in the open set; otherwise it teaches the model the unknowns. *Why near and far reported separately:* near unknowns ("sounds like a relative") are much harder; mixing them hides the real difficulty. *Secondary labels:* a clip where a hidden species is audible in the background is excluded from known training.
+*Rule across modalities:* one role per species (known, unknown or auxiliary in both audio and images). A known species gets a head class only where it has enough data (audio ≥ 25 clips, images ≥ 80); otherwise it is "image-only known" and its few clips become Discovery Loop few-shot demos. *Why genus-disjoint auxiliaries:* Open-Insect found extra "outlier" training data helps only if it is diverse and excludes every genus in the open set; otherwise it teaches the model the unknowns. *Why near and far reported separately:* near unknowns ("sounds like a relative") are much harder; mixing them hides the real difficulty.
 
 **Images.**
 
 | Role | Species (source, cap) |
 |---|---|
-| Known (10) | Sambar, wild boar, Indian muntjac, Asian elephant, tiger, Asian palm civet (WCS, 150 each) + Nilgiri tahr, Nilgiri langur, Indian giant squirrel, gaur (iNaturalist, 100 each, `domain=photo`) |
-| Validation-unknown (3) | *Macaca nemestrina*, *Hystrix brachyura*, *Capricornis sumatraensis* — WCS species absent from the Western Ghats and genus-disjoint from the test unknowns (100 each) |
-| Test-unknown (4) | Leopard (near, *Panthera*), leopard cat (near, Felidae), small Indian civet (near, Viverridae), dhole (far, Canidae) — WCS, up to 100 each |
+| Known — mammals (12) | Sambar, wild boar, Indian muntjac, Asian elephant, tiger, Asian palm civet (WCS, 150 each) + Nilgiri tahr, Nilgiri langur, Indian giant squirrel, gaur, bonnet macaque, palm squirrel (iNaturalist, 120 each, `domain=photo`) |
+| Known — reptiles (6, v5) | Bengal monitor (+ SWG trap frames), oriental garden lizard, Indian rat snake, spectacled cobra, Russell's viper, keeled grass skink (iNaturalist, 120 each) |
+| Known — amphibians (4, v5) | Asian common toad, Indian bullfrog, common tree frog, Indian skipper frog (iNaturalist, 120 each) |
+| Validation-unknown (4) | *Hystrix brachyura*, *Capricornis sumatraensis* (WCS/SWG); *Thamnophis*, *Ambystoma* (Small Animals) — absent from the Western Ghats and genus-disjoint from the test unknowns (100 each) |
+| Test-unknown (8) | Near: leopard (*Panthera*), leopard cat (Felidae), small Indian civet (Viverridae), Western Ghats flying lizard (Agamidae), Malabar gliding frog (Rhacophoridae). Far: dhole (Canidae), Indian rock python (Pythonidae), night frogs *Nyctibatrachus* (endemic family) — up to 100 each |
+| Herp trap-domain test (v5) | 300 skink, snake, frog and toad frames from real US small-animal traps, genus-disjoint from the unknowns |
 | Noise | 300 empty frames + 300 night/low-quality frames; frames MegaDetector flags as mislabelled |
 
 All image splits are grouped by **camera location**; at most 2 frames per trap sequence (near-duplicates). Every test image is also degraded at 3 severity levels (IR greyscale, motion blur, occlusion, low resolution, JPEG artefacts) for the robustness curves.
@@ -420,7 +437,7 @@ All image splits are grouped by **camera location**; at most 2 frames per trap s
 | 10 | Explanations | P12 | — |
 | 11 | Taxonomy placement + traits | One-hour A/B: AnimalCLAP vs BioLingual on family/genus prompts only (never species names), scored on validation-unknowns. The winner scores each unknown cluster against Western Ghats family and genus prompts, and predicts traits with a linear probe on `species_traits.csv` | P20 |
 
-**Overlapping calls (requirement B)** are handled by multi-label outputs per 5 s window (trained with BirdCLEF's secondary labels), so two birds in one window give two tags; the soundscape explorer in the dashboard shows them in separate lanes. **Several animals in one frame** are handled by MegaDetector's per-animal boxes, each classified separately.
+**Overlapping calls (requirement B)** are handled by multi-label outputs per 5 s window (trained with mixed clips: a frog and an insect chorus, or a frog over birdsong, are combined at random gains — v5), so a frog and a cricket in one window give two tags; the soundscape explorer in the dashboard shows them in separate lanes. **Several animals in one frame** are handled by MegaDetector's per-animal boxes, each classified separately.
 
 ---
 
@@ -485,7 +502,7 @@ This is the teammate's two-axis idea in rule form: B (is it biological?) is rule
 - **Taxonomy placement:** each cluster gets a likely family/genus and traits from the AnimalCLAP/BioLingual head.
 
 **Ecological plausibility (requirements C and F).**
-- P(species | location, month, elevation): BirdNET Geomodel for birds; GBIF record density plus DEM elevation envelopes for mammals.
+- P(species | location, month, elevation): GBIF record density per class (mammals, reptiles, amphibians, insects) plus DEM elevation envelopes (v5; SINR as a stretch). Herp and insect records are sparse, so their priors are shown with wide uncertainty.
 - Produces **flags only**: out of elevation range, out of season, no nearby records. The flag lowers nothing and vetoes nothing — a "range anomaly" is reported as a finding, because range expansions are exactly the unusual observations the brief wants surfaced.
 
 **Scientific priority score (requirement F).**
@@ -526,11 +543,11 @@ The weights are defaults; the Scientist Inbox shows each component and lets the 
 | Taxonomy placement | Family top-1/top-3, genus top-1 for unknown clusters | Validation-unknowns (model choice); test-unknowns (report only) |
 | Discovery quality | GCD accuracy (All / Old / New), AMI, per-cluster biological purity | Unknown bucket vs true hidden labels |
 | Uncertainty quality | ECE, reliability diagram | Known test splits |
-| Data cleaning | Duplicates removed, names resolved, label issues found and confirmed, Adaption quality before/after | GBIF registry, BirdCLEF, WCS |
+| Data cleaning | Duplicates removed, names resolved, label issues found and confirmed, Adaption quality before/after | GBIF registry, AnimalCLAP/InsectSet, WCS |
 
 **Ablations for the slides:** pseudo-labels on/off · chunk filter on/off · outlier exposure on/off · noise-subspace projection on/off · location prior on/off · GCD vs HDBSCAN · QMF weighting on/off · AnimalCLAP placement vs nearest-known-species family.
 
-**Simulated pairs** (a bird clip matched to a camera frame by species, site and season) are always labelled "simulated" in the app and slides. SmartWilds is the only real paired data.
+**Simulated pairs** (v5: a frog or mammal clip matched to a camera frame or photo of the **same species** — e.g. Asian common toad, wild boar, muntjac, sambar, palm squirrel — by species, site and season) are always labelled "simulated" in the app and slides. SmartWilds is the only real paired data.
 
 **Leakage caveat (we say this on the slides).** Perch 2.0, BioCLIP 2, AnimalCLAP and BioLingual were pretrained on iNaturalist and Xeno-canto data that may include our hidden species. So "unknown" means **unknown to our trained heads**, not necessarily to the encoders. Open-Insect reports results separately for species excluded from BioCLIP's training for the same reason.
 
@@ -751,7 +768,7 @@ Checked automatically on the first run of the extraction steps (E0/E1); see `dat
 - The iNaturalist photo URL pattern for the "large" size.
 - SmartWilds file-name timestamps and which camera and recorder are co-located.
 - GBIF search paging cap (≈ 100k) for the no-account fallback.
-- Which MegaDetector version (MDv6 or MDv5a) and the BirdNET Geomodel package.
+- Which MegaDetector version (MDv6 or MDv5a, MIT/Apache build); whether SINR weights are worth adding as a stretch prior (v5).
 - Adaption SDK signatures, credit balance and Tamil quality.
 - Whether the organisers allow pre-downloading public data.
 - What exactly the organiser dataset contains (we planned for all six categories in §3 of the brief).

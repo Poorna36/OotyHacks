@@ -8,7 +8,7 @@
 Elevation drives the ecology prior ("this species at 2,300 m?") and the elevation trends, but only 1,989 of 748,666 GBIF rows carry one. Open-Meteo returns the Copernicus 90 m DEM height for any coordinate.
 
 ## Method
-1. Collect coordinates from the GBIF table (and BirdCLEF / iNat metadata, plus organiser data later); round to **0.001°** (≈ 110 m) and de-duplicate.
+1. Collect coordinates from the GBIF table (and iNat / AnimalCLAP / BirdCLEF metadata, plus organiser data later); round to **0.001°** (≈ 110 m) and de-duplicate.
 2. Call in batches of 100:
 ```
 GET https://api.open-meteo.com/v1/elevation?latitude=11.410,11.402,…&longitude=76.700,76.695,…

@@ -3,7 +3,7 @@
 ## 1. Accounts and keys
 | Key | Needed for | Required? | How to get it | Where it goes | Who |
 |---|---|---|---|---|---|
-| **Kaggle API token** + **BirdCLEF 2024 rules accepted** | D1 audio + metadata; possibly Perch 2.0 weights (verify) | Required | kaggle.com → Settings → API → *Create New Token* (downloads `kaggle.json`). Then open kaggle.com/competitions/birdclef-2024 → *Rules* → accept. Without the rules, downloads fail with 403 | `~/.kaggle/kaggle.json` (chmod 600) **or** `KAGGLE_USERNAME` + `KAGGLE_KEY` in `.env` | Everyone who handles audio (at least A and B) |
+| **Kaggle API token** + **BirdCLEF 2024 rules accepted** | D1 auxiliary birds + Western Ghats soundscapes; possibly Perch 2.0 weights (verify) | Required | kaggle.com → Settings → API → *Create New Token* (downloads `kaggle.json`). Then open kaggle.com/competitions/birdclef-2024 → *Rules* → accept. Without the rules, downloads fail with 403 | `~/.kaggle/kaggle.json` (chmod 600) **or** `KAGGLE_USERNAME` + `KAGGLE_KEY` in `.env` | Everyone who handles audio (at least A and B) |
 | **GBIF account** | D3 download with a DOI | Required (fallback exists) | gbif.org → Login → Register → verify the email | `GBIF_USER`, `GBIF_PWD`, `GBIF_EMAIL` | A |
 | **Adaption API key** | D8 | Required for the sponsor track | From the organisers / Adaption dashboard; check credits; Invent caps a request at 5k rows on the free plan | `ADAPTION_API_KEY` | D |
 | **Hugging Face read token** | D9, M1 | Recommended (public repos work without; avoids rate limits) | huggingface.co → Settings → Access Tokens → *Read* | `HF_TOKEN` | A, B, C |
@@ -36,7 +36,7 @@ Pin the resulting versions with `pip freeze > requirements.lock` once everything
 ## 4. Disk
 | Item | Size (est.) |
 |---|---|
-| Data (D1–D9) | ≈ 4.3 GB |
+| Data (D1–D12, Dataset Plan v5) | ≈ 6 GB |
 | Model weights (M1) | ≈ 4 GB |
 | `.venv` with CUDA PyTorch | ≈ 6 GB |
 | Headroom (silver/gold, embeddings, logs) | ≥ 5 GB |
@@ -56,10 +56,10 @@ ooty/
 Details of every folder: `05-layout-and-manifests.md`.
 
 ## 6. Before the clock starts (checklist)
-- [ ] Kaggle tokens + BirdCLEF 2024 rules accepted (A, B at least)
+- [ ] Kaggle tokens + BirdCLEF 2024 rules accepted (A, B at least): still needed for auxiliary birds + Western Ghats soundscapes
 - [ ] GBIF account verified (A)
 - [ ] Adaption key + credit balance (D)
-- [ ] Hugging Face read tokens (A, B, C)
+- [ ] Hugging Face read tokens (A, B, C): AnimalCLAP metadata (≈ 300 MB), InsectSet459, SmartWilds, model weights
 - [ ] RTX 5050: driver ≥ 570, PyTorch cu128 sees the GPU, ≥ 20 GB free
 - [ ] Organisers confirm pre-downloading public data is allowed
 - [ ] Decide where downloads run (home connection vs venue)

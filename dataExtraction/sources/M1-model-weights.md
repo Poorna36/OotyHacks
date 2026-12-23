@@ -8,13 +8,13 @@ All weights go under `models/` (`HF_HOME=models/hf`, `TORCH_HOME=models/torch`) 
 
 | Model | Role | Source | Size (est.) | Runs on |
 |---|---|---|---|---|
-| **Perch 2.0** | Frozen audio encoder (1,536-d embeddings) + bird logits | `bioacoustics-model-zoo`, which downloads on first use (source may be Kaggle Models; verify in E0) | ~0.1 GB | GPU or CPU |
+| **Perch 2.0** | Frozen audio encoder (1,536-d embeddings) + species logits (14,597 species incl. amphibians, mammals, insects); A/B against AnimalCLAP embeddings on frogs/mammals/insects | `bioacoustics-model-zoo`, which downloads on first use (source may be Kaggle Models; verify in E0) | ~0.1 GB | GPU or CPU |
 | **BioCLIP 2** | Frozen image encoder + zero-shot taxonomy | Hugging Face `imageomics/bioclip-2` via `open_clip` (`hf-hub:imageomics/bioclip-2`) | ~1.7 GB | GPU fp16 |
 | **MegaDetector** | Animal / person / vehicle boxes, empty-frame filter | Pytorch-Wildlife (MDv6) or the MDv5a release (verify which) | ~0.3 GB | GPU |
-| **AnimalCLAP** | Taxonomy placement + traits for unfamiliar audio | `risashinoda/animalclap` (`animalclap_epoch020.pth`, 619 MB, MIT) + code `github.com/dahlian00/AnimalCLAP` + base `laion/clap-htsat-unfused` | 0.62 GB + ~0.6 GB | GPU fp16 |
+| **AnimalCLAP** | Taxonomy placement + traits for unfamiliar audio; also an A/B candidate as the main audio encoder (trained on the D10 data) | `risashinoda/animalclap` (`animalclap_epoch020.pth`, 619 MB, MIT) + code `github.com/dahlian00/AnimalCLAP` + base `laion/clap-htsat-unfused` | 0.62 GB + ~0.6 GB | GPU fp16 |
 | **BioLingual** | A/B partner and fallback for AnimalCLAP | `davidrrobinson/BioLingual` via `transformers` | 0.62 GB | GPU fp16 |
 | Traits table | Trait chips for AnimalCLAP | `species_traits.csv` from dataset `risashinoda/animalclap-dataset` | KB | — |
-| BirdNET Geomodel | Bird location/season prior | BirdNET package (verify) | small | CPU |
+| SINR (stretch) | All-taxa species-range prior (replaces the bird-only BirdNET Geomodel; the main prior is GBIF density per class) | `github.com/elijahcole/sinr` (weights on Caltech Data) | small | CPU |
 
 ## Method
 ```bash

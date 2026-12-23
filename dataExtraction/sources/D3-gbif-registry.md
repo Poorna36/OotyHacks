@@ -59,5 +59,5 @@ Row count within ±5% of 748,666 · DOI recorded · file parses with the expecte
 ## Fallback (no account, or the job is too slow)
 `python -m ooty_data gbif fallback`:
 - `GET /v1/occurrence/search?geometry=<same WKT>&classKey=<k>&hasCoordinate=true&occurrenceStatus=PRESENT&limit=300&offset=…` for Mammalia, Amphibia and Reptilia (class keys resolved at runtime with `species/match`); paging stops at 100k records (verify).
-- Birds: `facet=speciesKey&facetLimit=2000&limit=0` gives the species list with counts; the BirdNET Geomodel supplies the bird location prior.
+- Insecta: `facet=speciesKey&facetLimit=2000&limit=0` gives the species list with counts. Birds are non-target, so the location prior doesn't need them.
 - The citation becomes the list of query URLs and the date.

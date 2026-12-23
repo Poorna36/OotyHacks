@@ -5,7 +5,7 @@
 | B | E3 | 0.6 GB | CC BY-NC 3.0 (non-commercial; credit K. J. Piczak) | None |
 
 ## Why we use it
-2,000 labelled 5-second clips (44.1 kHz, 50 classes × 40, 5 folds). It provides the **noise bank** for the noise gate and noise-subspace removal, and **out-of-taxon probes** (animal sounds that are not Western Ghats birds) for open-set testing.
+2,000 labelled 5-second clips (44.1 kHz, 50 classes × 40, 5 folds). It provides the **noise bank** for the noise gate and noise-subspace removal, and **biological probes** (frog, insects, crickets, domestic mammals; birds as non-target) for open-set and noise-gate testing.
 
 ## What we take
 Everything: `git` archive of the repository (`audio/*.wav`, `meta/esc50.csv` with `filename, fold, target, category, esc10, src_file, take`).
@@ -14,7 +14,7 @@ Everything: `git` archive of the repository (`audio/*.wav`, `meta/esc50.csv` wit
 | Group | Role | Categories |
 |---|---|---|
 | Animals | `probe` | dog, rooster, pig, cow, frog, cat, hen, insects, sheep, crow (targets 0–9) |
-| Biological soundscape | `probe` | crickets (13), chirping_birds (14) — biological, so **never noise** |
+| Biological soundscape | `probe` | crickets (13) — an insect chorus, biological, so **never noise** (it is broadband like rain, so the noise gate must learn it); chirping_birds (14) — non-target biological |
 | Abiotic / weather | `noise` · sub-group `abiotic` | rain, sea_waves, crackling_fire, water_drops, wind, pouring_water, thunderstorm |
 | Human non-speech | `noise` · `human` | crying_baby, sneezing, clapping, breathing, coughing, footsteps, laughing, brushing_teeth, snoring, drinking_sipping |
 | Exterior / machines | `noise` · `anthrophony` | helicopter, chainsaw, siren, car_horn, engine, train, church_bells, airplane, fireworks, hand_saw |

@@ -1,0 +1,17 @@
+{
+  "rounds": [
+    {
+      "round": 0,
+      "val_macro_f1": 0.8816,
+      "pseudo_windows": 0,
+      "kept": true
+    },
+    {
+      "round": 1,
+      "val_macro_f1": 0.8798,
+      "pseudo_windows": 1007,
+      "kept": false
+    }
+  ],
+  "best_val_macro_f1": 0.8816
+}

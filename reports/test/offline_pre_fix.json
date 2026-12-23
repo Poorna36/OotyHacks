@@ -1,0 +1,36 @@
+{
+  "split": "test",
+  "audio": {
+    "known": {
+      "n": 455,
+      "macro_f1": 0.8582,
+      "top1": 0.8813,
+      "cmap": 0.9279,
+      "ece": 0.0349,
+      "conformal_coverage": 0.8967
+    },
+    "unknown": {
+      "n": 247,
+      "auroc": 0.8503,
+      "fpr95": 0.5587
+    },
+    "noise": {
+      "precision": 0.9831,
+      "recall": 0.9539
+    }
+  },
+  "image": {
+    "known": {
+      "n": 916,
+      "macro_f1": 0.8616,
+      "top1": 0.8614,
+      "ece": 0.0318,
+      "conformal_coverage": 0.9039
+    },
+    "unknown": {
+      "n": 739,
+      "auroc": 0.7671,
+      "fpr95": 0.9039
+    }
+  }
+}

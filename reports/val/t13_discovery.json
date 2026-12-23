@@ -1,0 +1,46 @@
+{
+  "image": {
+    "modality": "image",
+    "winner": "gcd_kmeans",
+    "gcd_kmeans": {
+      "acc_all": 0.6008,
+      "acc_old": 0.7311,
+      "acc_new": 0.4262,
+      "ami": 0.6632,
+      "nmi": 0.6879,
+      "ari": 0.307,
+      "k_new": 4
+    },
+    "hdbscan": {
+      "acc_all": 0.5823,
+      "acc_old": 0.741,
+      "acc_new": 0.3532,
+      "ami": 0.6714,
+      "nmi": 0.7039,
+      "ari": 0.2875,
+      "noise_frac": 0.0494
+    }
+  },
+  "audio": {
+    "modality": "audio",
+    "winner": "hdbscan",
+    "gcd_kmeans": {
+      "acc_all": 0.8422,
+      "acc_old": 0.8222,
+      "acc_new": 0.915,
+      "ami": 0.8309,
+      "nmi": 0.8672,
+      "ari": 0.8106,
+      "k_new": 4
+    },
+    "hdbscan": {
+      "acc_all": 0.8006,
+      "acc_old": 0.7311,
+      "acc_new": 0.9271,
+      "ami": 0.8276,
+      "nmi": 0.8623,
+      "ari": 0.7945,
+      "noise_frac": 0.0588
+    }
+  }
+}

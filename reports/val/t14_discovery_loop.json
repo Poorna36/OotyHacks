@@ -1,0 +1,7 @@
+{
+  "demo_species": "horsfields_spiny_lizard (Salea horsfieldii)",
+  "few_shot_examples": 4,
+  "held_out_demo_total": 33,
+  "held_out_demo_detected": 27,
+  "archive_retro_scan_hits": 44
+}

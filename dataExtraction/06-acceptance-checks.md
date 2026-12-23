@@ -5,7 +5,7 @@ Runs every check, writes `data/review/checks.md`, and exits non-zero if any **FA
 | # | Check | How it is computed | Pass rule |
 |---|---|---|---|
 | 1 | Counts | Manifest `status = ok` per source and role vs the plan | ≥ 95% of each role; every failure listed with its error |
-| 2 | Audio decodes | `soundfile.info` on every audio file | 100% open; BirdCLEF sample rate 32 kHz; duration > 0 |
+| 2 | Audio decodes | `soundfile.info` on every audio file | 100% open; BirdCLEF sample rate 32 kHz; AnimalCLAP/InsectSet clips decode (any rate) and are ≤ 60 s after trimming; no bats in the audio targets; duration > 0 |
 | 3 | Images decode | Pillow `verify()` + reopen | 100% open; width and height > 0 |
 | 4 | Licences | Manifest `licence` and `attribution` non-empty | 100% |
 | 5 | Species roles | Each `species_key` appears in exactly one role | 0 violations |

@@ -14,7 +14,7 @@ The problem statement (§5) requires an interactive dashboard showing:
 Judges score explainability, uncertainty, multimodal integration and "overall functionality and innovation".
 
 The backend comes from Blueprint v4:
-- frozen Perch 2.0 / BioCLIP 2
+- frozen Perch 2.0 or AnimalCLAP (audio: frogs, mammals, insects) / BioCLIP 2 (images: mammals, reptiles, amphibians)
 - 4 open-set buckets
 - evidential fusion with QMF weights
 - clusters
@@ -64,7 +64,7 @@ So this plan:
 | Map | MapLibre GL + local PMTiles extract of the Nilgiris + a DEM hillshade (fallback: static hillshade image) |
 | i18n | react-i18next EN + Tamil; Noto Sans Tamil bundled |
 | Contract | Pydantic (`api/schemas.py`) → OpenAPI → `openapi-typescript`; zod checks in dev |
-| Mocks | MSW (Mock Service Worker) + realistic fixtures (real BirdCLEF/WCS species, Nilgiri sites and elevations) |
+| Mocks | MSW (Mock Service Worker) + realistic fixtures (real v5 species: Western Ghats mammals, reptiles, amphibians and insects; Nilgiri sites and elevations) |
 | State | Zustand (global audio player, story mode, what-if toggles) |
 | Tests | Vitest · Playwright (route screenshots + end-to-end demo path) |
 | API serving | FastAPI + DuckDB over the gold Parquet files; SSE (server-sent events) for live analysis; serves the SPA and `/media` |

@@ -1,0 +1,19 @@
+{
+  "alpha": 0.1,
+  "audio": {
+    "qhat": 0.6775,
+    "val_coverage": 0.9022,
+    "mean_set_size": 1.018,
+    "size_0": 11,
+    "size_1": 420,
+    "size_ge2": 19
+  },
+  "image": {
+    "qhat": 0.8646,
+    "val_coverage": 0.9016,
+    "mean_set_size": 1.235,
+    "size_0": 0,
+    "size_1": 741,
+    "size_ge2": 174
+  }
+}

@@ -6,7 +6,7 @@ The single source of truth is `api/schemas.py` (Pydantic v2). FastAPI publishes 
 - IDs: `obs_000123`, `clu_007`, `site_S03`, `sc_000045` (soundscape), `job_<uuid>`.
 - Times: ISO 8601 with offset, local IST (`2026-12-20T05:42:10+05:30`).
 - Probabilities and scores: floats in [0, 1], **calibrated** where named `p`. Priority score: 0–100.
-- Species: `{ key: string; common: string; scientific: string; gbif_key?: number }` — `key` is the BirdCLEF code or our slug (`sambar`).
+- Species: `{ key: string; common: string; scientific: string; gbif_key?: number }` — `key` is our slug of the GBIF accepted name (`sambar`, `asian_common_toad`, `bengal_monitor`).
 - Lists are paginated with a cursor: `{ items: T[]; next_cursor: string | null; total: number }`.
 - Errors: HTTP 4xx/5xx with `{ error: { code: string; message: string } }`.
 - Media URLs are relative (`/media/...`); the frontend never builds media paths itself.
@@ -190,11 +190,11 @@ Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; the final event has 
     "regions": [ { "t0": 1.1, "t1": 2.4, "f0": 3200, "f1": 6100, "label": "call", "score": 0.9 } ] },
   "fusion": { "bucket": "unfamiliar", "reason": "novel", "top": [], "weights": { "audio": 0.49 }, "conflict": 0.0,
     "uncertainty": 0.58, "novelty": 0.88,
-    "closest_known": { "species": { "key": "malwht1", "common": "Malabar Whistling-Thrush", "scientific": "Myophonus horsfieldii" }, "similarity": 0.41 } },
+    "closest_known": { "species": { "key": "common_tree_frog", "common": "Common Tree Frog", "scientific": "Polypedates maculatus" }, "similarity": 0.41 } },
   "ecology": { "plausibility": 0.7, "elevation_m": 2290, "nearby_records": 0, "flags": ["never_recorded_here"] },
   "explanation": { "en": "…", "ta": "…", "evidence": [], "source": "adaption" }, "references": [] }
 ```
-(Mock values; real species keys come from BirdCLEF `train_metadata.csv`.)
+(Mock values; real species keys come from the frozen splits in `data/manifests/plan_*.parquet` — Dataset Plan v5: mammals, reptiles, amphibians, insects.)
 
 ## 6. Change process
 1. Propose in the team chat (who needs it, why).
