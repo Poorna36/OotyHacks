@@ -31,7 +31,10 @@ export function combine(x: Opinion, y: Opinion): { out: Opinion; conflict: numbe
 
 /** §2–§6. `mods` must be in fixed order: audio, image, tabular (absent ones may be omitted). */
 export function decide(mods: ModalityOpinion[], lambda: number, th: Thresholds): FusedResult {
-  const keys = [...new Set(mods.flatMap((m) => Object.keys(m.evidence)))].sort();
+  // §3: a modality with w_m = 0 "changes nothing when combined". Its classes must therefore stay
+  // out of the union space too -- K feeds u/K into every class probability, so counting a species
+  // only an absent modality mentions would shift them all. Present modalities only.
+  const keys = [...new Set(mods.filter((m) => m.present).flatMap((m) => Object.keys(m.evidence)))].sort();
   const k = Math.max(keys.length, 1);
   const vec = (m: ModalityOpinion) => (keys.length ? keys.map((key) => m.evidence[key] ?? 0) : [0]);
   const present = mods.filter((m) => m.present);

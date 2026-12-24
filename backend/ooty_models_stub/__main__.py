@@ -38,6 +38,11 @@ def check(argv: list[str]) -> int:
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "check":
         sys.exit(check(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "parity":
+        from ooty_models_stub.parity import write
+
+        print(f"wrote {write()}")
+        sys.exit(0)
     from ooty_models_stub.export import main
 
     sys.exit(main())

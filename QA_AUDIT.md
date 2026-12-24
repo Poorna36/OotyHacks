@@ -5,19 +5,19 @@ Ooty Hacks 2026 · Mission 02 · full-repository review
 **Date:** 2026-12-24
 **Scope:** `backend/`, `ooty_ml/`, `frontend/web/`, `tests/`, `docs/`, config and packaging
 **Method:** every claim below was produced by running the code, not by reading it. Findings that could not be reproduced by execution are marked as such.
-**Status:** audit complete; **D1–D6 and D8–D10 fixed in this branch**, D7 is a reasoned non-fix. Remaining work is in §10.
+**Status:** audit complete; **D1–D6 and D8–D12 fixed in this branch**, D7 is a reasoned non-fix. Remaining work is in §10.
 
 ### Summary
 
 | | Before | After |
 |---|---|---|
-| `backend/tests` | 164 passed, 6 failed — **suite could not collect on Windows at all** | **174 passed, 0 failed**, collects in full |
+| `backend/tests` | 164 passed, 6 failed — **suite could not collect on Windows at all** | **178 passed, 0 failed**, collects in full |
 | `tests/` (ML + data) | 55 passed | 55 passed |
-| Frontend tests | 18, all unit-level, **no route coverage** | **34**, covering all 15 routes |
+| Frontend tests | 18, all unit-level, **no route coverage, no cross-language check** | **58** — all 15 routes, plus fusion parity against the Python |
 | Ruff · `pnpm verify` | clean | clean |
 | Docker | never built | **both targets built and served** (§12) |
 
-Ten defects were confirmed, nine fixed. Three further findings from a first pass were **retracted** as artifacts of auditing on unpinned libraries (§6). The Ghost Population pipeline reproduces its committed results **bit-exactly**, on the host and again inside a container (§7, §12), and the bonus mission's numeric constraints were verified by execution (§4).
+Twelve defects were confirmed, eleven fixed. Three further findings from a first pass were **retracted** as artifacts of auditing on unpinned libraries (§6). The Ghost Population pipeline reproduces its committed results **bit-exactly**, on the host and again inside a container (§7, §12); the bonus mission's numeric constraints were verified by execution (§4); and the bucket rules are now checked across both implementations (§13).
 
 ---
 
@@ -61,12 +61,12 @@ All on the pinned stack. "Before" is the repository as found; "after" is with th
 | Suite | Before | After |
 |---|---|---|
 | `tests/` (ML + data) | 55 passed, 0 failed | **55 passed, 0 failed** |
-| `backend/tests` | 164 passed, 6 failed, 2 skipped — **and only with `--ignore`: the suite could not collect** | **174 passed, 0 failed, 6 skipped**, collects in full |
+| `backend/tests` | 164 passed, 6 failed, 2 skipped — **and only with `--ignore`: the suite could not collect** | **178 passed, 0 failed, 6 skipped**, collects in full |
 | Frontend `pnpm typecheck` | clean | clean |
 | Frontend `pnpm lint` (eslint) | clean | clean |
-| Frontend `pnpm test` (vitest) | 18 / 18 passed | **34 / 34 passed** (all 15 routes) |
+| Frontend `pnpm test` (vitest) | 18 / 18 passed | **58 / 58 passed** (15 routes + fusion parity) |
 | `ruff check backend ooty_ml tests` | All checks passed | **All checks passed** |
-| `ruff format --check backend` | 157 files already formatted | **158 files already formatted** |
+| `ruff format --check backend` | 157 files already formatted | **160 files already formatted** |
 | `pnpm install --frozen-lockfile` | clean — lockfile valid | clean |
 
 The 4 audio-decode tests that needed the `ffmpeg` binary now skip cleanly rather than fail. `ffmpeg` is a system package, not a pip dependency; the Docker image installs it.
@@ -101,12 +101,12 @@ Verified by execution, not by reading:
 
 ## 5. Defects
 
-**Status: D1–D6, D8 and D9 are fixed in this branch. D7 is a deliberate non-fix (reasoning below).**
+**Status: D1–D6 and D8–D12 are fixed in this branch. D7 is a deliberate non-fix (reasoning below).**
 Each entry keeps the original diagnosis so the fix can be reviewed against it.
 
-After the fixes, on this machine: `tests/` **55 passed**; `backend/tests` **167 passed, 4 failed**
-(all four are the missing `ffmpeg` binary) and the suite now **collects in full on Windows**, which
-it previously could not do at all. Ruff clean; `ruff format --check` 157 files.
+After the fixes, on this machine: `tests/` **55 passed**; `backend/tests` **178 passed, 0 failed**,
+and the suite now **collects in full on Windows**, which it previously could not do at all. Ruff
+clean; `ruff format --check` 160 files. The cross-language fusion parity work is in §13.
 
 Ordered by the cost of leaving them unfixed.
 
@@ -501,3 +501,36 @@ Also confirmed inside the container: runs as non-root (`uid=10001 ooty`), `OOTY_
 **15 GB is impractical to distribute.** It is the CUDA 12.8 torch/torchvision/torchaudio wheels; layer export alone took 423 s. Fine for a GPU laptop that builds locally, but it cannot realistically be pushed to a registry or carried on a stick. The Dockerfile already takes `--build-arg REQS=...`; a `requirements-cpu.txt` with plain `torch`/`torchvision`/`torchaudio` instead of the `+cu128` pins would land near 2–3 GB. Worth doing **only if the image needs to travel**.
 
 **The field-verification site set is not unique.** The container chose CENTRAL 4 / NORTH 7 / SOUTH 9; the host chose 3 / 8 / 9. Both are 20 sites at cost exactly 30 with ≥ 2 per region, and every metric is identical. Container libraries match the host pins exactly (numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn 1.10.0); only Python differs (3.12.16 vs 3.14.5). So these are **alternate optima** — the MILP has ties. Not a defect, but if a judge asks "why these sites?", the honest answer is "one of several equally optimal sets", not "the uniquely best one".
+
+---
+
+## 13. Cross-language fusion parity (the last untested scored rule)
+
+RULES §2 says the bucket rules are *"implemented twice, because the browser re-implements them"* — once in `backend/ooty_models_stub/fusion.py` and once in `frontend/web/src/lib/fusion.ts`. Nothing checked that the two agreed. `fusion.test.ts` tested the TypeScript against itself, which cannot catch divergence.
+
+This matters more than ordinary coverage: RULES §1.1 (*"the bucket comes first, never force a species name"*) is the most heavily scored requirement, and §7.7 says no component may bypass the bucket rules. If the two implementations disagree, **the dashboard shows a different bucket than the backend computed** — silently, and on exactly the ambiguous observations a demo leans on.
+
+`frontendDocs/05` §8 had already specified the fix — *"20 cases exported by the backend's Python fusion"* — and it had never been built.
+
+### What was built
+
+| Piece | Role |
+|---|---|
+| `backend/ooty_models_stub/parity.py` | generates the cases; `python -m ooty_models_stub parity` |
+| `frontend/web/src/mocks/fixtures/fusion-cases.json` | 22 cases, inputs + expected bucket/reason/conflict/u |
+| `backend/tests/contract/test_fusion_parity.py` | fails if the JSON drifts from the Python |
+| `frontend/web/src/lib/fusion.parity.test.ts` | fails if the TypeScript drifts from the JSON |
+
+Change either implementation and one side fails. Expected values are **generated, never hand-written** — a hand-written expectation only encodes what someone believed at the time. Coverage is asserted too: a test fails if any of the seven rows of §6 has no case producing it. Verified the backend half actually catches drift by perturbing a threshold and confirming it fails.
+
+### Two divergences found, resolving differently
+
+**Fixed — `fusion.ts` built the class space from every modality, including absent ones.** Doc §3 says a modality with `w_m = 0` *"changes nothing when combined"*, but an absent modality's unique species key still raised `K`, and `u / K` shifts every class probability. On a near-tied pair it moved `u` by **0.026** and could flip `low_margin`. `fusion.ts` now filters to present modalities, matching the Python.
+
+**Not fixed — a genuine specification ambiguity, referred to C.** On an input that is *both* totally conflicted and noisy, Python returns `ambiguous/conflict` and TypeScript returns `noise/noise`. Doc §4 states the guard as *"if `1 − C < 1e-6`, set bucket `ambiguous`"* (an immediate override); doc §6 lists the rules in order with noise at 2 and conflict at 4. Both readings are defensible, the rules are C's to own, and doc 05 must change first — so neither side was touched. The case is marked `divergence` in the fixture and **asserted both ways**, so the suites stay green and the difference cannot be quietly lost. Both items are filed in `REQUESTS.md`.
+
+### Suites after this work
+
+`backend/tests` **178 passed**, `tests/` **55 passed**, frontend **58 passed** (18 at the start of the audit), ruff clean, 160 files formatted.
+
+**One unresolved observation:** a single run showed 2 backend failures, including `backend/tests/ghost/test_decisions.py::test_works_without_reference_answers`. They did not reproduce in 3 isolated runs or 2 subsequent full runs. Possible ordering or timing flakiness; **not explained**, and recorded here rather than dismissed.
