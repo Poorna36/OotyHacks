@@ -86,8 +86,8 @@ pyyaml==6.0.5
 tqdm==4.70.2
 psutil==7.2.2                     # portable peak-RSS in ooty_ml/bench.py
 
-# ---- plotting ----------------------------------------------------------------------------
-matplotlib==3.11.2
+# NOTE: matplotlib is NOT a dependency. The one colormap we need was exported once into
+# backend/ooty_data/gold/_magma.py. It is in requirements.lock only as a transitive pull.
 
 # ---- development only --------------------------------------------------------------------
 pytest==9.2.0

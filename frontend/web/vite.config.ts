@@ -9,4 +9,13 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwind()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { port: 5173, proxy: { '/api': 'http://localhost:8000', '/media': 'http://localhost:8000' } },
+  test: {
+    // jsdom throughout: the route tests need a DOM, and the pure-logic tests (fusion, mel,
+    // fixtures, i18n) are unaffected by running in one.
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    globals: false,
+    // Routes mount lazily and fetch through MSW; the default 5 s is tight on a cold run.
+    testTimeout: 20_000,
+  },
 }));

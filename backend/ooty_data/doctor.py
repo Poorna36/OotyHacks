@@ -13,6 +13,11 @@ from ooty_data.core.config import Config
 from ooty_data.core.log import utc_now_iso
 from ooty_data.sources._common import make_client
 
+# RULES § 7.5 and backendDocs/03 § "GPU": the ML side is tuned to peak just under this. A card with
+# less total memory than the budget will run out during live analysis, so say so at doctor time
+# rather than mid-demo.
+PEAK_VRAM_BUDGET_GB = 7.0
+
 
 def run_doctor(cfg: Config, *, skip_network: bool = False) -> tuple[bool, Path, list[dict[str, Any]]]:
     cfg.ensure_dirs()
@@ -87,6 +92,18 @@ def run_doctor(cfg: Config, *, skip_network: bool = False) -> tuple[bool, Path, 
             name = torch.cuda.get_device_name(0)
             vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3)
             add("gpu", True, f"{name} ({vram_gb:.1f} GB, torch {torch.__version__}, cuda {torch.version.cuda})")
+            add(
+                "gpu_vram_budget",
+                vram_gb >= PEAK_VRAM_BUDGET_GB,
+                f"{vram_gb:.1f} GB total vs the {PEAK_VRAM_BUDGET_GB:.0f} GB peak the ML side is tuned for"
+                + (
+                    ""
+                    if vram_gb >= PEAK_VRAM_BUDGET_GB
+                    else ": live analysis can run out of memory on this card. Lower the batch size,"
+                    " keep to one model at a time, or demo on a larger GPU."
+                ),
+                required=False,
+            )
         else:
             add("gpu", False, f"CUDA unavailable (torch {torch.__version__})", required=False)
     except ImportError:

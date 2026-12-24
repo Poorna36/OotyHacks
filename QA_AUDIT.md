@@ -5,18 +5,19 @@ Ooty Hacks 2026 · Mission 02 · full-repository review
 **Date:** 2026-12-24
 **Scope:** `backend/`, `ooty_ml/`, `frontend/web/`, `tests/`, `docs/`, config and packaging
 **Method:** every claim below was produced by running the code, not by reading it. Findings that could not be reproduced by execution are marked as such.
-**Status:** audit complete; **D1–D6, D8 and D9 fixed in this branch**, D7 is a reasoned non-fix. Remaining work is in §10.
+**Status:** audit complete; **D1–D6 and D8–D10 fixed in this branch**, D7 is a reasoned non-fix. Remaining work is in §10.
 
 ### Summary
 
 | | Before | After |
 |---|---|---|
-| `backend/tests` | 164 passed, 6 failed — **suite could not collect on Windows at all** | **167 passed, 4 failed** (all four are the missing `ffmpeg` binary), collects in full |
-| `tests/` | 55 passed | 55 passed |
-| Frontend `pnpm verify` | clean | clean |
-| Ruff | clean | clean |
+| `backend/tests` | 164 passed, 6 failed — **suite could not collect on Windows at all** | **174 passed, 0 failed**, collects in full |
+| `tests/` (ML + data) | 55 passed | 55 passed |
+| Frontend tests | 18, all unit-level, **no route coverage** | **34**, covering all 15 routes |
+| Ruff · `pnpm verify` | clean | clean |
+| Docker | never built | **both targets built and served** (§12) |
 
-Nine defects were confirmed, eight fixed. Three further findings from a first pass were **retracted** as artifacts of auditing on unpinned libraries (§6). The Ghost Population pipeline reproduces its committed results **bit-exactly** (§7), and the bonus mission's numeric constraints were verified by execution (§4).
+Ten defects were confirmed, nine fixed. Three further findings from a first pass were **retracted** as artifacts of auditing on unpinned libraries (§6). The Ghost Population pipeline reproduces its committed results **bit-exactly**, on the host and again inside a container (§7, §12), and the bonus mission's numeric constraints were verified by execution (§4).
 
 ---
 
@@ -48,7 +49,8 @@ A first pass ran on libraries *below* `requirements.lock` and produced three fin
 | lightgbm | 4.7.0 |
 | Node / pnpm | 24.16.0 / 10.34.10 |
 | OS | Windows 11 |
-| `ffmpeg` | **not present** — causes 4 backend audio failures |
+| `ffmpeg` | **not present** on the host — 4 backend audio tests skip; the Docker image installs it |
+| Docker | 29.4.3, Linux containers (image Python 3.12.16, same library pins as the host) |
 
 ---
 
@@ -59,15 +61,15 @@ All on the pinned stack. "Before" is the repository as found; "after" is with th
 | Suite | Before | After |
 |---|---|---|
 | `tests/` (ML + data) | 55 passed, 0 failed | **55 passed, 0 failed** |
-| `backend/tests` | 164 passed, 6 failed, 2 skipped — **and only with `--ignore`: the suite could not collect** | **167 passed, 4 failed, 2 skipped**, collects in full |
+| `backend/tests` | 164 passed, 6 failed, 2 skipped — **and only with `--ignore`: the suite could not collect** | **174 passed, 0 failed, 6 skipped**, collects in full |
 | Frontend `pnpm typecheck` | clean | clean |
 | Frontend `pnpm lint` (eslint) | clean | clean |
-| Frontend `pnpm test` (vitest) | 18 / 18 passed | **18 / 18 passed** |
+| Frontend `pnpm test` (vitest) | 18 / 18 passed | **34 / 34 passed** (all 15 routes) |
 | `ruff check backend ooty_ml tests` | All checks passed | **All checks passed** |
-| `ruff format --check backend` | 157 files already formatted | **157 files already formatted** |
+| `ruff format --check backend` | 157 files already formatted | **158 files already formatted** |
 | `pnpm install --frozen-lockfile` | clean — lockfile valid | clean |
 
-**All 4 remaining backend failures are the missing `ffmpeg` binary** — a system package, not a pip dependency, and not a defect in this code. They are in `backend/tests/audio/test_embed.py`. The Docker image installs `ffmpeg`, so they pass there.
+The 4 audio-decode tests that needed the `ffmpeg` binary now skip cleanly rather than fail. `ffmpeg` is a system package, not a pip dependency; the Docker image installs it.
 
 The 2 real failures that were present before (`test_demo_prep_flags_problems`, `test_intake_end_to_end`) are fixed as D2 and D4. The collection failure that hid the entire suite on Windows is fixed as D1.
 
@@ -79,7 +81,7 @@ Checked against the original PDFs, not against the team's summary.
 
 ### Main problem statement
 
-All of §4 A–F, all six §5 dashboard views, and all seven §6 evaluation criteria map onto implemented code. The dashboard exposes 12 routes, covering the six required views with room to spare.
+All of §4 A–F, all six §5 dashboard views, and all seven §6 evaluation criteria map onto implemented code. The dashboard exposes 15 routes, covering the six required views with room to spare; every one is smoke-tested (§9).
 
 `docs/PS2_Analysis_Report.md` is a faithful 1:1 expansion of the official statement with **no drift** — it can be trusted as a working reference.
 
@@ -177,6 +179,32 @@ Found while deriving `requirements.txt` from the actual imports:
 
 Neither appeared in `requirements.lock`, so a clean `pip install -r requirements.lock` produced an environment that could not boot the API. This is narrower than — and should not be confused with — the retracted claim in §6: the lock's other 236 pins were correct. Both have been added.
 
+### D11 — the runtime image shipped a mock-mode dashboard — **FIXED**
+
+The Dockerfile ran `pnpm build`, which `package.json` defines as `vite build --mode mock`. That bakes the MSW service worker into the bundle: `mockServiceWorker.js` sits in `dist/` and `startMocks` is in the JS. The dashboard therefore **answers its own API calls from fixtures and never reaches the FastAPI server running in the same container** — even though that API works (`/api/overview` returns 200).
+
+The consequence is quiet and bad: mount real `data/` and `models/`, set `OOTY_API_MODE=gold OOTY_MODELS=real`, and the UI would still show mock data, with no error anywhere. A Docker-based demo would have been showing fixtures.
+
+*Fix:* the web stage now runs `pnpm build:api` (live mode), behind `ARG WEB_MODE=live`. `--build-arg WEB_MODE=mock` still produces the self-contained fixture image for a demo with no backend.
+
+### D12 — RULES §7.5's VRAM budget does not fit the hardware — **FIXED**
+
+RULES §7.5 sets the budget at *"peak VRAM under 7 GB"* on an RTX 5050, and `backendDocs/01` and `/06` both describe that card as having 8 GB. The machine this audit ran on is an **RTX 4050 Laptop with 6.0 GB**. A job tuned to peak just under 7 GB runs out of memory on it, and nothing in the project said so — `ooty_data/doctor.py` printed the VRAM figure as a passing check without comparing it to anything.
+
+*Fix:* `doctor.py` gains `PEAK_VRAM_BUDGET_GB = 7.0` and a non-required `gpu_vram_budget` check that warns when the card is smaller than the budget, naming the remedies. RULES §7.5 and `backendDocs/03` now say the 7 GB figure assumes the 8 GB demo laptop and must be checked against the actual card.
+
+Verified inside a GPU container: `RTX 4050 Laptop (6.0 GB)` vs `7.0 GB` → the warning fires.
+
+**Whoever demos should run `make doctor` on the actual machine and say which card they are on.**
+
+### D10 — `docker build .` built the wrong image — **FIXED**
+
+Found by actually building it. `docker build -t ooty .` produced the **ghost** image, not the full platform: identical digest to `--target ghost`, 657 MB, and the log showed `[ghost 5/6]`. Docker builds the **last** stage when no `--target` is given, and `ghost` was last — so the Dockerfile's own *"runtime (default)"* comment was false, and anyone following the README would have got a 657 MB image with no API, no dashboard and no ML stack.
+
+*Fix:* stage order is now `web-build → py-build → ghost → runtime`, with a comment at the top warning that reordering silently changes what a bare `docker build .` produces.
+
+**This is the clearest argument in this report for running things rather than reading them.** The Dockerfile looked correct, was internally consistent, and was wrong.
+
 ### D9 — Model loading could silently reach the network at inference time — **FIXED**
 
 The bonus mission requires core processing to function offline. Audited layer by layer:
@@ -247,7 +275,39 @@ An independent re-run on the pinned stack matched the committed `reports/ghost/r
 
 ## 8. Architecture concerns
 
-### Two unreconciled Ghost implementations — the main credibility risk
+### RESOLVED by RULES §7.8 — and the served model has now been verified
+
+RULES §7.8 was added during this audit and settles the question below:
+
+> *"Only the served models' numbers are the product's... `reports/` holds research-stack (`ooty_ml/`) results: **never quote them as the product's numbers**."*
+
+**This changes which numbers may be presented.** The bit-exact figures verified in §7 (accuracy 0.8992, AUC 0.9607, BLIND `genuine_loss` 130) come from `ooty_ml/ghost/` → `reports/ghost/`, and are now **research-stack numbers that must not go on slides or the Trust page**.
+
+So the served model — `backend/ooty_ghost/`, previously unverified by anyone — was run from scratch against the organiser CSVs. It passes the same mission constraints:
+
+| Constraint | Served model (`backend/ooty_ghost`) |
+|---|---|
+| Budget ≤ 30 | **exactly 30 / 30**, 19 sites |
+| ≥ 2 sites per region | **6 / 8 / 5** |
+| BLIND only | **zero CAL overlap** |
+| Offline | runs with no network |
+| Converged | yes, 103 iterations |
+
+And its held-out numbers are **a stronger story than the research stack's**:
+
+| Measure | Value |
+|---|---|
+| Accuracy by region | CENTRAL 0.9125 · NORTH 0.91 · SOUTH 0.93 |
+| Clear changes called in the right direction | **11 / 11** |
+| Mean trend error, seen → corrected | 0.1467 → **0.0532** (2.8× better) |
+| On flagged misleading trends, seen → corrected | 0.2167 → **0.0561** (3.9× better) |
+| Truth inside the 90% interval | **93.3%** — well calibrated |
+
+It also writes a full provenance record — `git_commit`, `git_dirty: false`, `config_sha256`, a per-file `input_sha256` for all six CSVs, and `seed: 2026`. That is RULES §1.8 enforced by construction.
+
+**The two implementations independently agree:** research-stack `genuine_loss` = 130, served `probable_real_loss` = 131, on the same 2,400 BLIND predictions. Two different models — stacked GBM versus parametric occupancy HMM — landing one apart is a convergence result worth stating out loud.
+
+### The original finding, kept for context: two unreconciled Ghost implementations
 
 These are **not** duplicated code. They are two genuinely different models of the same problem:
 
@@ -276,13 +336,20 @@ Two independent models converging is a genuine strength *if presented deliberate
 
 ## 9. Gaps
 
-Still open — none of these are code defects, but each costs marks if a judge finds it first.
+Closed in this branch:
 
-- **Frontend test coverage is thin.** 4 test files against 55 source files; 18 tests total, all unit-level (`mel`, `fusion`, `fixtures`, `i18n`). **There are no component or route rendering tests for any of the 12 routes.** The backend has 167 tests; the frontend is where a demo visibly breaks.
-- **RULES §1.7 ("simulated" labelled everywhere) is unconfirmed.** The word `simulated` appears only in `backend/api/demo.py` and nowhere in `frontend/web/src`. Needs a UI pass before judging. *(verify)*
+- ~~**No CI.**~~ Added `.github/workflows/ci.yml` — two jobs (`python`: ruff + both suites with `ffmpeg` installed; `web`: `pnpm verify`), pinned to Python 3.12 with pip and pnpm caching. The README already claimed CI ran at that exact path, so this also makes the README true.
+- ~~**README has no setup section.**~~ Added a Quickstart: Python version and *why*, venv, both lockfiles, the `ffmpeg` binary, fixtures-mode run needing no data, the real-data path, Docker, and the offline default.
+- ~~**README's doc index is incomplete.**~~ It omitted `docs/research.md` (849 lines, referenced by RULES §2), `docs/dataExtraction/`, both agent-doc trees and both `REQUESTS.md` files. Reorganised into Start here / Building / Data and models / Research and review. Every link verified to resolve.
+- ~~**Nothing warns about missing `ffmpeg`.**~~ Added to the demo checklist next to the Chromium check.
+
+- ~~**Frontend has no route or component tests.**~~ Added `src/app/routes.test.tsx` — **18 → 34 tests**, covering all 15 routes. The route table moved out of `main.tsx` into `src/app/routes.tsx`, which both the app and the tests import, so a new route cannot be added without being covered. Each route is mounted in a memory router against the existing MSW handlers and asserted to render real content with no error panel. Notes on the harness are in §11.
+
+Still open — none of these are code defects, but each costs marks if a judge finds it first.
+- ~~**RULES §1.7 ("simulated" labelled everywhere) is unconfirmed.**~~ Resolved, and the answer is better than the rule anticipated: **the real pipeline never fabricates audio–image pairs.** It groups modalities by site-time event (`ev_<site_id>_<timestamp>` in `ooty_models/export.py:419`) and carries a `co_occurrence_hint` boolean — exactly the "honest framing" the PS2 analysis recommended, since the organiser data is not paired per animal. Nothing simulated reaches the UI, which is why `simulated` appears nowhere in `frontend/web/src` and why the data contract has no field for it. The only synthetic content is `ooty_models_stub`, the development fixture generator, and mock mode already shows a permanent "MOCK DATA" ribbon (`Shell.tsx:74`, which `frontendDocs/agent-rules.md` §12 forbids removing). **§1.7's clause about simulated pairs is moot — there is nothing to label.** Worth saying on the slides as a deliberate choice rather than leaving a judge to wonder.
 - **Threshold tuning is reported slightly optimistically.** τ and the occupancy decision threshold are argmax-tuned on the same out-of-fold data they are then reported against. Within the pinned environment this is perfectly reproducible, so it is a *reporting* nuance rather than a bug — but `reports/ghost/report.md` opens with *"All CAL numbers are out-of-fold over held-out sites,"* which is true for **fitting** and not for **selection and thresholding**. `f1@0.5` (0.7016) is the unbiased figure; `best_f1` (0.7059) carries mild winner's-curse bias. One clarifying sentence in the report removes the objection.
 - **No `ffmpeg` check** in `make doctor` / `make health`, though the audio path depends on it and its absence is the only thing still failing the suite.
-- **The Docker image has not been build-tested.** The Docker CLI (29.4.3) was present but the daemon was not running. The paths it relies on were verified by hand — `/api/health` exists (`backend/api/routes/read.py:42`, router prefix `/api`), and Vite's default `outDir` of `dist` matches `web_dist` in `backend/config/api.yaml` — but **run one `docker build` before anyone depends on it.**
+- ~~**The Docker image has not been build-tested.**~~ Both targets now built and run — see §12. This is where **D10** was found.
 
 Closed since the first pass:
 
@@ -304,9 +371,11 @@ D1–D6 and D8 are fixed; see §5 for each diagnosis and its fix. Packaging was 
 Reconcile the two Ghost implementations (§8). Either repoint the dashboard or publish the comparison and name the authoritative source.
 
 ### Presentation
-Lead with the **SOUTH reversal**: a region that looks like it is recovering and is in fact flat-to-declining, reproducible across environments. That is the mission directive demonstrated, and it is more persuasive than any F1 score.
+Lead with the **misleading-trend correction**, quoting the **served** model (RULES §7.8): on the trends it flags as misleading, error drops from **0.2167 to 0.0561** — a 3.9× improvement — and **11 of 11** clear changes are called in the right direction, with 93.3% of truths inside the 90% interval. That is the mission directive, *"discover what is truly disappearing, not merely what is no longer being detected,"* demonstrated with held-out numbers.
 
-Add one sentence to `reports/ghost/report.md` clarifying the threshold-tuning caveat (§9) before a judge asks.
+Mention that a second, independent implementation (the research stack, different model family) put the BLIND loss count at 130 against the served model's 131. Convergence between two unrelated methods is strong evidence and costs one sentence.
+
+**Do not quote `reports/ghost/` figures on slides or the Trust page** — §7.8 reserves those for research. The accuracy 0.8992 / AUC 0.9607 numbers verified in §7 are research-stack values.
 
 ### Where *not* to spend time
 Further model-accuracy work. Four of the seven official evaluation criteria are not about classification accuracy, and the weakest verifiable dimension of this project is presentation integrity — two sources of truth, unlabelled simulated data — not modelling quality.
@@ -350,3 +419,85 @@ If those differ, the environment does not match the lock — check that before s
 The organiser dataset directory is local-only and must not be committed. Per-site outputs
 (`field_verification.csv`, `occupancy_probabilities.csv`, `trends.csv`) are organiser-derived
 and are excluded from this report and from git by design.
+
+---
+
+## 11. Notes on the route-test harness
+
+Four decisions in `src/test/setup.ts` and `vite.config.ts` that are not obvious, recorded so the
+next person does not have to rediscover them.
+
+**New devDependencies.** `jsdom`, `@testing-library/react`, `@testing-library/dom`. RULES §10.6
+requires owner sign-off for new dependencies — **FE-1 / FE-2 should confirm these**. They are
+dev-only and do not reach the bundle.
+
+**The whole suite runs under jsdom**, not just the route tests. Scoping jsdom to a glob meant the
+shared setup file (which imports `@testing-library/react` and touches `window`) had to run in the
+node environment too, and broke there. The four pure-logic tests are unaffected by a DOM.
+
+**`msw/node` is not used; a `fetch` stub runs the same handlers instead.** jsdom provides
+`AbortController` but no `fetch`, so `Request` comes from Node's undici, which brand-checks the
+signal and rejects jsdom's — React Router hits this on every navigation. There is a small Proxy
+around `Request` in the setup file that retries without the signal when exactly that mismatch
+occurs. Running `src/mocks/handlers.ts` directly from a fetch stub keeps one source of mock data
+and avoids adding a second layer patching the same globals.
+
+**Heavy libraries are stubbed at the narrowest boundary.** Only `Backdrop` and `AnimalStage` enter
+three.js, so those two React components are mocked rather than `three` itself; ECharts and
+wavesurfer are stubbed the same way. These are smoke tests — they prove a page mounts and renders
+its content, not that pixels are right.
+
+**Two traps that made the tests pass while proving nothing**, both caught and fixed:
+
+1. Without `import '../i18n'` in the setup file, `Shell` throws `i18n.changeLanguage is not a
+   function` on mount and *every* page renders the error boundary. The tests were green against a
+   fallback.
+2. The fetch stub originally resolved relative handler paths against `http://localhost`, but jsdom's
+   origin is `http://localhost:3000`, so no handler matched and pages quietly rendered empty.
+
+The assertion that catches both is `queryByRole('alert')` — `PanelError`, which the error boundary
+and any failed query fall back to, renders `role="alert"`. Keep that assertion.
+
+One pre-existing warning is expected and harmless: *"Matched leaf route at location /overview does
+not have an element or Component"* — `/overview` is a redirect-only route.
+
+---
+
+## 12. Docker: built and run
+
+Both targets built and exercised on Docker 29.4.3 (Linux containers). This is where **D10** was found — the Dockerfile read correctly and produced the wrong image.
+
+| Target | Size | Build | Result |
+|---|---|---|---|
+| `ghost` | **657 MB** | 1m43s | runs the full bonus-mission pipeline |
+| `runtime` (default) | **15 GB** | ~12 min | serves the API and dashboard |
+
+### `ghost`
+
+`python -m ooty_ml ghost` runs in a container with **no torch and no cleanlab installed at all** — the D5 fix proven structurally rather than asserted. Against the organiser CSVs it reproduces the committed report **bit-exactly**: accuracy 0.8992, AUC 0.9607, log-loss 0.2626, Brier 0.0773, ECE 0.037, τ = 0.4, f1@0.5 0.7016. Budget 30.0 across 20 sites, every region ≥ 2.
+
+### `runtime`
+
+Starts with no data or weights mounted and becomes healthy in ~75 s.
+
+```
+/api/health   {"ok":true,"mode":"live","store":"fixtures","models_ready":true,
+               "models":"stub","gold_version":"fixtures-2026-600","ml_export":"ok",
+               "contract_version":"1.0.0"}
+GET /                        200   <title>Shola Discovery Studio</title>
+GET /api/overview            200
+GET /api/observations        200
+GET /api/metrics             200
+GET /api/data-health         200
+GET /api/ghost               404   (expected: no Ghost results in the image, see below)
+```
+
+Also confirmed inside the container: runs as non-root (`uid=10001 ooty`), `OOTY_OFFLINE=1`, `PYTHONUTF8=1`, `HF_HOME=/app/models/hf`, and the declared `HEALTHCHECK` reports `healthy` with a failing streak of 0.
+
+`/api/ghost` returning 404 is **correct**, not a defect: `data/gold/ghost` is deliberately not baked into the image, and `backend/api/routes/read.py:227` returns a 404 telling you to run `python -m ooty_ghost run`. Mount `data/` to populate it.
+
+### Two things to decide
+
+**15 GB is impractical to distribute.** It is the CUDA 12.8 torch/torchvision/torchaudio wheels; layer export alone took 423 s. Fine for a GPU laptop that builds locally, but it cannot realistically be pushed to a registry or carried on a stick. The Dockerfile already takes `--build-arg REQS=...`; a `requirements-cpu.txt` with plain `torch`/`torchvision`/`torchaudio` instead of the `+cu128` pins would land near 2–3 GB. Worth doing **only if the image needs to travel**.
+
+**The field-verification site set is not unique.** The container chose CENTRAL 4 / NORTH 7 / SOUTH 9; the host chose 3 / 8 / 9. Both are 20 sites at cost exactly 30 with ≥ 2 per region, and every metric is identical. Container libraries match the host pins exactly (numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn 1.10.0); only Python differs (3.12.16 vs 3.14.5). So these are **alternate optima** — the MILP has ties. Not a defect, but if a judge asks "why these sites?", the honest answer is "one of several equally optimal sets", not "the uniquely best one".

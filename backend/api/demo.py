@@ -2,7 +2,8 @@
 
 1. checks: gold data (not fixtures), models ready, hero observations exist with their media on disk,
    the Trust numbers measured by make eval on the code being served, trained heads, Ghost results,
-   Chromium for PDFs, snapshot built from this gold version, upload samples present, retrain off
+   ffmpeg for audio decoding, Chromium for PDFs, snapshot built from this gold version,
+   upload samples present, retrain off
 2. pre-runs the rehearsed Discovery probe once (warms the ML caches)
 3. pre-computes one-at-a-time robustness sweeps for each hero (cached in SQLite, so the live click is <= 50 ms)
 4. prints a ready checklist and writes it to data/cache/demo_ready.json (+ the log)
@@ -314,6 +315,17 @@ class DemoPrep:
             self.add("measured numbers", WARN, "fixtures: the Trust page shows mock numbers")
         self.add("trained heads", *heads_check(s.root))
         self.add("ghost results", *ghost_check(s.path(s.paths.ghost)))
+
+        # WARN, not FAIL: the gold and fixture paths never decode audio, so a demo can still run.
+        # Live analysis of a sound upload cannot.
+        ffmpeg = shutil.which("ffmpeg")
+        self.add(
+            "ffmpeg",
+            OK if ffmpeg else WARN,
+            ffmpeg
+            or "not on PATH: live analysis of uploaded audio will fail "
+            "(apt-get install ffmpeg / brew install ffmpeg / winget install Gyan.FFmpeg)",
+        )
 
         chromium = shutil.which(s.chromium) or (s.chromium if Path(s.chromium).is_file() else None)
         self.add(

@@ -1,61 +1,60 @@
-# Checks every push and pull request: backend, data/ML code that runs without PyTorch, and the frontend.
-# The CUDA PyTorch build is too large for CI: tests that need it are left out (tests/conftest.py) and run on the GPU laptop.
-name: ci
+name: CI
 
+# Runs the same checks the README tells people to run locally:
+#   make lint · make test · pnpm verify
 on:
   push:
   pull_request:
-
-permissions:
-  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  backend:
+  python:
+    name: lint + tests (python)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      # 3.12, not 3.13+: bioacoustics-model-zoo requires >=3.11,<3.14, and because pip resolves
+      # all-or-nothing a single incompatible pin aborts the whole install.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements.lock
-      - run: python -m pip install -r backend/requirements.lock
-      # the sound model decodes with ffmpeg; the dossier PDF prints with the runner's Chrome
-      - name: system tools
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
-      - name: lint
-        run: make lint ml-lint PY=python
-      - name: backend tests
-        run: python -m pytest -c backend/pyproject.toml backend/tests
+          cache-dependency-path: requirements.lock
+
+      # ffmpeg is a binary dependency, not a pip package. Without it the four audio decode tests
+      # in backend/tests/audio/test_embed.py fail.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.lock
+
+      - name: Lint
+        run: |
+          python -m ruff check backend ooty_ml tests
+          python -m ruff format --check backend
+
+      - name: Backend tests
         env:
           PYTHONPATH: ${{ github.workspace }}/backend
-          OOTY_CHROMIUM: google-chrome
+          PYTHONUTF8: "1"
+        run: python -m pytest -c backend/pyproject.toml backend/tests -q
 
-  data-ml:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: |
-            backend/requirements.lock
-            requirements.lock
-      - name: install (backend lock + the extraction packages, pinned from the root lock; no PyTorch)
-        run: python -m pip install -r backend/requirements.lock $(grep -E '^(tqdm|requests|pandera)==' requirements.lock)
-      - name: data and ML tests (PyTorch ones are left out)
-        run: python -m pytest -q tests
+      - name: Data and ML tests
         env:
           PYTHONPATH: ${{ github.workspace }}/backend
+          PYTHONUTF8: "1"
+        run: python -m pytest tests -q
 
-  frontend:
+  web:
+    name: verify (frontend)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -63,13 +62,21 @@ jobs:
         working-directory: frontend/web
     steps:
       - uses: actions/checkout@v4
+
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: frontend/web/package.json
+          # keep in step with "packageManager" in frontend/web/package.json
+          version: 10.34.10
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version: "24"
           cache: pnpm
           cache-dependency-path: frontend/web/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # typecheck && lint && test
+      - name: Verify
+        run: pnpm verify

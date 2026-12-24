@@ -146,7 +146,7 @@ Location, site and time are **not** passed: ecology is computed by the backend a
 
 Errors: the ML side raises `ooty_models.ModelError(message)` for user-facing problems (corrupt file, wrong sample rate after resampling…) and lets anything else propagate; the worker turns both into `status: "error"` events (`06`).
 
-GPU: the ML side keeps peak VRAM < 7 GB, uses `torch.inference_mode()`, and frees per-call tensors. The backend guarantees **one call at a time**.
+GPU: the ML side keeps peak VRAM < 7 GB, uses `torch.inference_mode()`, and frees per-call tensors. The backend guarantees **one call at a time**. The 7 GB budget assumes the 8 GB demo laptop; on a smaller card it is not achievable — `make doctor` reports total VRAM and warns below the budget.
 
 ## 4. The stub (`backend/ooty_models_stub/`, card `specs/ml-stub.md`)
 - Implements every function in § 3 with **deterministic** outputs seeded from the input (path hash / obs_id), valid against the schemas.

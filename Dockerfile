@@ -4,6 +4,9 @@
 #   runtime  (default)  full platform: FastAPI + the built React dashboard
 #   ghost               slim image for the 12th-hour bonus mission, tabular only
 #
+# `runtime` is deliberately the LAST stage: a build with no --target builds the final stage, so
+# reordering these would silently change what `docker build .` produces.
+#
 # Build and run the full platform (starts in fixtures/stub mode, needs no data or weights):
 #   docker build -t ooty .
 #   docker run --rm -p 8000:8000 ooty            # http://localhost:8000
@@ -32,8 +35,12 @@ COPY frontend/web/package.json frontend/web/pnpm-lock.yaml ./
 RUN corepack install && pnpm install --frozen-lockfile
 
 COPY frontend/web/ ./
-# --mode mock builds a dashboard that runs off bundled fixtures; use build:api for a live backend
-RUN pnpm build
+# `pnpm build` is --mode mock, which bakes the MSW service worker into the bundle: the dashboard
+# then answers its own API calls from fixtures and never reaches the FastAPI server in this image,
+# even with real gold data mounted. This image ships a working API, so it must be the live build.
+#   --build-arg WEB_MODE=mock  -> self-contained fixture demo, no backend needed
+ARG WEB_MODE=live
+RUN if [ "$WEB_MODE" = "mock" ]; then pnpm build; else pnpm build:api; fi
 
 
 # ---------------------------------------------------------------- 2. build the python env
@@ -50,11 +57,38 @@ ENV PATH="/opt/venv/bin:$PATH"
 # For a CPU-only or smaller image, build with:
 #   --build-arg REQS=requirements-cpu.txt
 ARG REQS=requirements.lock
-COPY requirements.lock requirements.txt ./
+COPY requirements.lock requirements-cpu.txt requirements.txt ./
 RUN pip install --upgrade pip && pip install -r "$REQS"
 
 
-# ---------------------------------------------------------------- 3. runtime
+# ---------------------------------------------------------------- 3. ghost (bonus mission)
+# Deliberately does NOT install torch or any encoder. Proves the bonus mission's
+# "core processing must function offline" claim and builds in a fraction of the time.
+FROM python:3.12-slim-bookworm AS ghost
+
+ENV PYTHONUTF8=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app
+
+RUN pip install --no-cache-dir \
+      numpy==2.5.5 \
+      pandas==3.1.2 \
+      scipy==1.18.1 \
+      scikit-learn==1.10.0
+
+WORKDIR /app
+COPY ooty_ml/__init__.py ooty_ml/__main__.py ooty_ml/cli.py ./ooty_ml/
+COPY ooty_ml/ghost/ ./ooty_ml/ghost/
+
+RUN useradd --create-home --uid 10001 ooty && chown -R ooty:ooty /app
+USER ooty
+
+ENTRYPOINT ["python", "-m", "ooty_ml"]
+CMD ["ghost", "--help"]
+
+
+# ---------------------------------------------------------------- 4. runtime (default stage)
 FROM python:3.12-slim-bookworm AS runtime
 
 # ffmpeg is a BINARY dependency, not a pip package: audio decoding needs it, and without it
@@ -102,30 +136,3 @@ sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout
 
 # One worker: the ML models are loaded once per process (RULES section 7.5).
 CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
-
-
-# ---------------------------------------------------------------- 4. ghost (bonus mission)
-# Deliberately does NOT install torch or any encoder. Proves the bonus mission's
-# "core processing must function offline" claim and builds in a fraction of the time.
-FROM python:3.12-slim-bookworm AS ghost
-
-ENV PYTHONUTF8=1 \
-    PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONPATH=/app
-
-RUN pip install --no-cache-dir \
-      numpy==2.5.5 \
-      pandas==3.1.2 \
-      scipy==1.18.1 \
-      scikit-learn==1.10.0
-
-WORKDIR /app
-COPY ooty_ml/__init__.py ooty_ml/__main__.py ooty_ml/cli.py ./ooty_ml/
-COPY ooty_ml/ghost/ ./ooty_ml/ghost/
-
-RUN useradd --create-home --uid 10001 ooty && chown -R ooty:ooty /app
-USER ooty
-
-ENTRYPOINT ["python", "-m", "ooty_ml"]
-CMD ["ghost", "--help"]

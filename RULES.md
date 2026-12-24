@@ -171,7 +171,7 @@ are reconciled, say which one a number came from.
 2. **Order matters:** calibrate first, then choose open-set scores and thresholds on validation-unknowns, then run the test-unknowns once for the reported numbers.
 3. **Every reported metric comes from `make eval`** (the served models: `ooty_photo`, `ooty_audio`, `ooty_ghost`, then `ooty_models export` → `data/gold/ml/metrics.json`), which records the git commit (and whether the tree was dirty), config hash, split hash and seed. Near and far unknowns are always reported separately.
 4. **Ablations are logged** (on/off, numbers, commit) in `metrics.json`. No ablation result is quoted unless it is logged.
-5. **One GPU job at a time on the RTX 5050:** fp16, peak VRAM under 7 GB, models loaded once. Check the queue before you start a long run.
+5. **One GPU job at a time:** fp16, peak VRAM under 7 GB, models loaded once. Check the queue before you start a long run. The 7 GB figure assumes the 8 GB RTX 5050 demo laptop — **check the actual card before trusting it**: `make doctor` now reports total VRAM and warns when it is under the budget (an RTX 4050 laptop, for instance, has 6 GB and will run out). Whoever demos states which card they are on.
 6. Record every model's revision (commit SHA or release) in the models manifest. Never "latest" without a recorded revision.
 7. Before any model output reaches the UI, it passes the bucket rules in `frontend/frontendDocs/05-fusion-and-buckets.md`. No component may bypass them.
 8. **Only the served models' numbers are the product's.** Numbers on slides, in the README or on the Trust page come only from `make eval` output of the served models. `reports/` holds research-stack (`ooty_ml/`) results: never quote them as the product's numbers.
