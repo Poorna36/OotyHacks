@@ -19,5 +19,5 @@ rules:
   image: {far_km: null, season_below: null}
 try:
   far_km: [250, 500, 750, 1000, 1500, 2000, 3000]
-  season_below: [0.0025, 0.005, 0.01, 0.02]
+  season_below: []                 # off: the season only raises a flag, it never takes a name away
 keep_if: {known_named_drop: 0.01}   # a rule is kept only if it costs at most this share of correct names on val

@@ -1,10 +1,10 @@
 {
  "bundle": {
-  "bytes": 4815805,
-  "file": "ooty-models-54a39c99f2.zip",
-  "sha256": "26bddcd1216ff20275cfd0b75c0b04ec301a9cdc31b38efbfe67a0342074f94d",
-  "tag": "models-54a39c99f2",
-  "url": "https://github.com/Poorna36/OotyHacks/releases/download/models-54a39c99f2/ooty-models-54a39c99f2.zip"
+  "bytes": 4815887,
+  "file": "ooty-models-c48668222f.zip",
+  "sha256": "5317f7b7688ef50c96e2c5883b18cf00624ca686f7c1b804bd4cd0f837fcacf0",
+  "tag": "models-c48668222f",
+  "url": "https://github.com/Poorna36/OotyHacks/releases/download/models-c48668222f/ooty-models-c48668222f.zip"
  },
  "networks": {
   "models/MDV6-yolov9-e-1280.pt": {
@@ -36,7 +36,7 @@
  "trained": {
   "data/audio/head.npz": {
    "bytes": 263280,
-   "sha256": "91a715a9f496a0cbff81b1519f8d8f8ebb906024a01fd89d371bcbb4ee27efa6"
+   "sha256": "1cfa8e51b2d14a9ec2551c9fe89148015b41a4cf1f494ecca53cd6dcab8786ac"
   },
   "data/audio/noise_kind.npz": {
    "bytes": 62642,

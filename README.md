@@ -17,7 +17,7 @@ VANA identifies wildlife from sound recordings and camera-trap photos, and it ca
 
 ## Model weights
 
-The weights are too large for git. **[Download our trained models (4.8 MB)](https://github.com/Poorna36/OotyHacks/releases/download/models-54a39c99f2/ooty-models-54a39c99f2.zip)** from the [release page](https://github.com/Poorna36/OotyHacks/releases/tag/models-54a39c99f2), or get everything with one command:
+The weights are too large for git. **[Download our trained models (4.8 MB)](https://github.com/Poorna36/OotyHacks/releases/download/models-c48668222f/ooty-models-c48668222f.zip)** from the [release page](https://github.com/Poorna36/OotyHacks/releases/tag/models-c48668222f), or get everything with one command:
 
 ```bash
 make models          # or: python backend/get_models.py
@@ -27,7 +27,7 @@ It downloads about 2.4 GB the first time, puts every file in its place and check
 
 | Model | Job | Size | Licence | Link |
 |---|---|---|---|---|
-| VANA trained models | Name photos and sounds, kind of noise, location check, likely family | 4.8 MB | This repository | [Download](https://github.com/Poorna36/OotyHacks/releases/download/models-54a39c99f2/ooty-models-54a39c99f2.zip) |
+| VANA trained models | Name photos and sounds, kind of noise, location check, likely family | 4.8 MB | This repository | [Download](https://github.com/Poorna36/OotyHacks/releases/download/models-c48668222f/ooty-models-c48668222f.zip) |
 | MegaDetector v6 | Finds the animal in a photo | 234 MB | CC-BY-4.0 | [Download](https://zenodo.org/records/15398270/files/MDV6-yolov9-e-1280.pt?download=1) |
 | BioCLIP 2 | Describes the animal | 1.7 GB | MIT | [Download](https://huggingface.co/imageomics/bioclip-2/resolve/2957b322090f9cb17ae72c71981c7218a28d81e0/open_clip_model.safetensors) |
 | Perch 2 (ONNX) | Describes the sound | 409 MB | Apache-2.0 | [Download](https://huggingface.co/justinchuby/Perch-onnx/resolve/da88bf8c37c0b3068fc706fe509f633b9fbd28c1/perch_v2.onnx) |
@@ -75,11 +75,11 @@ All results are on held-out data: no recordist and no camera in these tests was 
 
 | Test | Best guess right | Right when it gives a name | Unknown animals wrongly named | Noise or empty frames caught |
 |---|---|---|---|---|
-| **Sound**, 20 species (484 recordings, 240 unknown, 304 noise) | 89.5% | **98.9%** | 7.1% | 92.1% |
-| **Camera-trap photos**, 25 species (579 photos, 137 unknown, 135 empty) | 84.3% | **98.4%** | 2.2% | 80.0% |
-| **Nilgiri photos** (428 photos, 69 unknown) | 96.5% | **99.5%** | 0% | not tested |
+| **Sound**, 20 species (484 recordings, 240 unknown, 304 noise) | 89.7% | **98.9%** | 8.3% | 93.4% |
+| **Camera-trap photos**, 25 species (579 photos, 137 unknown, 135 empty) | 84.5% | **98.7%** | 2.2% | 80.0% |
+| **Nilgiri photos** (428 photos, 69 unknown) | 96.3% | **99.5%** | 0% | not tested |
 
-VANA holds back when it is unsure. It names 56% of the known sounds, 53% of the known camera-trap photos and 90% of the known Nilgiri photos. The rest become "ambiguous" or "unfamiliar". The photo model was trained twice and both versions were scored on the same test photos.
+VANA holds back when it is unsure. It names 59% of the known sounds, 53% of the known camera-trap photos and 90% of the known Nilgiri photos. The rest become "ambiguous" or "unfamiliar". The photo model was trained twice and both versions were scored on the same test photos.
 
 ### Field test
 
@@ -94,12 +94,21 @@ A separate test on data not used to train or tune the models ([full results](rep
 
 | 340 animal calls mixed with field noise | Right when it gives a name | Known animals named correctly | Unknown animals wrongly named |
 |---|---|---|---|
-| No noise added | 95 of 98 | 53.4% | 2 of 162 |
-| Call 10 dB louder | 71 of 72 | 39.9% | 1 of 162 |
-| Call 5 dB louder | 58 of 59 | 32.6% | 0 of 162 |
-| Equally loud | 50 of 51 | 28.1% | 0 of 162 |
+| No noise added | 97 of 100 | 54.5% | 2 of 162 |
+| Call 10 dB louder | 75 of 77 | 42.1% | 0 of 162 |
+| Call 5 dB louder | 64 of 65 | 36.0% | 0 of 162 |
+| Equally loud | 56 of 57 | 31.5% | 0 of 162 |
 
 In noise, VANA names fewer animals. It does not guess more.
+
+A forest microphone mostly records nothing, so the sound model also learned from raw forest recordings that people had listened to. The test uses microphones that took no part in training:
+
+| Raw forest sound | Empty recordings called noise | Recordings with an animal kept |
+|---|---|---|
+| France, one-minute recordings | 62 of 76 (before: 15) | 72 of 73 (before: 73) |
+| Germany, 5-second clips | 209 of 221 (before: 26) | 69 of 116 (before: 115) |
+
+No species was named in any of them. Longer recordings work better: a faint call in a 5-second clip is easily taken for noise.
 
 ### Sound and photo together
 
@@ -107,12 +116,12 @@ These are **simulated pairs**: a real recording and a real photo of the same spe
 
 | Named correctly | Photo alone | Sound + photo |
 |---|---|---|
-| All pairs | 63.9% | **76.5%** |
-| Muntjac (30 recordings) | 67.9% | 87.5% |
-| Wild boar (14 recordings) | 56.5% | 57.8% |
+| All pairs | 63.9% | **77.0%** |
+| Muntjac (30 recordings) | 67.9% | 89.0% |
+| Wild boar (14 recordings) | 56.5% | 56.5% |
 | Sambar (3 recordings) | 58.9% | 57.3% |
 
-The gain comes from muntjac. When the two show different animals, the answer is "ambiguous" in 44% of pairs and a wrong name in 0.3%.
+The gain comes from muntjac. When the two show different animals, the answer is "ambiguous" in 44% of pairs and a wrong name in 0.5%.
 
 ### Ghost Population
 
@@ -184,14 +193,15 @@ ooty_ml/          research pipeline, with config/, reports/ and tests/
 | `make train` then `make eval` | Train the served models, then score them on the held-out data |
 | `make snapshot` | A copy of the dashboard that needs only a browser |
 
-The data is not in the repository. To rebuild it, copy `.env.example` to `.env`, fill in the keys, and run `make metadata names splits audio noise images registry priors`, then `make pipeline`.
+The data is not in the repository. To rebuild it, copy `.env.example` to `.env`, fill in the keys, and run `make metadata names splits audio noise images registry priors`, then `make pipeline`. Before `make train`, also run `python -m ooty_audio field` and `python -m ooty_audio embed field` (with `PYTHONPATH=backend`): raw forest recordings from [HearTheSpecies and BE-Ambient](https://zenodo.org/records/21907058) (CC BY-NC-SA 4.0) and [Risoux](https://zenodo.org/records/10701274) (CC BY-SA 4.0), about 5.5 GB to download.
 
 The results above come from `make eval`, except the field test. `ooty_ml` is a separate research pipeline: its results in `reports/` are not the served models' results.
 
 ## Limits
 
 - "Unfamiliar" means "not one of the species these models know". It is a reason to look, not a new species. The published networks underneath may have met some of these species in their own training.
-- Close relatives of known species are harder: 12.2% of those unknown sounds were wrongly named, against 0% for distant ones.
+- Close relatives of known species are harder: 14.4% of those unknown sounds were wrongly named, against 0% for distant ones.
 - Night photos are weaker than day photos, and small, distant animals are often called empty.
+- Raw sound from other regions may still be called "unfamiliar" too often: all 300 one-minute SmartWilds recordings (Ohio, summer) were, and their labels cannot say which held no animal.
 - Sound does not yet help with wild boar or sambar, and rare species have few test recordings.
 - The simulated pairs show that the fusion rules work, not how often sound and photo would meet in a real forest.

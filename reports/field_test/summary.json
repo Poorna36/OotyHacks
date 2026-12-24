@@ -1,6 +1,6 @@
 {
- "what": "The served live models (backend/), frozen, on data not used to train or tune them. Nothing was changed because of it. Not make eval output, so not the product numbers",
- "models": "release models-54a39c99f2",
+ "what": "The served live models (backend/), frozen, on data not used to train or tune them. The sound model was retrained after a first look at raw forest sound; the forest numbers here are from microphones not used for training or any choice. Not make eval output, so not the product numbers",
+ "models": "photos: unchanged since release models-54a39c99f2; sound: release models-c48668222f",
  "camera_trap_photos": {
   "source": "LILA: SWG and WCS camera traps, cameras not used in training",
   "cameras": 251,
@@ -96,103 +96,79 @@
   "source": "Calls from the AnimalCLAP and InsectSet459 collections by recordists not used in training, mixed with SmartWilds recordings; those may hold real animal sounds of their own",
   "clean": {
    "known": 178,
+   "known_given_a_name": 100,
+   "known_named_right": 97,
+   "known_named_right_share": 0.545,
+   "right_when_named": 0.97,
+   "known_called_noise": 4,
    "unknown": 162,
-   "known_given_a_name": 98,
-   "known_named_right": 95,
-   "known_named_right_share": 0.534,
-   "known_named_right_ci95": [
-    0.461,
-    0.607
-   ],
-   "right_when_named": 0.969,
-   "best_guess_right": 0.86,
    "unknown_wrongly_named": 2,
-   "unknown_wrongly_named_share": 0.012,
-   "unknown_wrongly_named_ci95": [
-    0.0,
-    0.031
-   ],
-   "known_called_noise": 0.006,
-   "buckets_unknown": {
-    "unfamiliar": 148,
-    "ambiguous": 12,
-    "known": 2
-   }
+   "unknown_called_noise": 1
   },
   "10_db": {
    "known": 178,
+   "known_given_a_name": 77,
+   "known_named_right": 75,
+   "known_named_right_share": 0.421,
+   "right_when_named": 0.974,
+   "known_called_noise": 0,
    "unknown": 162,
-   "known_given_a_name": 72,
-   "known_named_right": 71,
-   "known_named_right_share": 0.399,
-   "known_named_right_ci95": [
-    0.326,
-    0.472
-   ],
-   "right_when_named": 0.986,
-   "best_guess_right": 0.803,
-   "unknown_wrongly_named": 1,
-   "unknown_wrongly_named_share": 0.006,
-   "unknown_wrongly_named_ci95": [
-    0.0,
-    0.019
-   ],
-   "known_called_noise": 0.0,
-   "buckets_unknown": {
-    "unfamiliar": 155,
-    "ambiguous": 5,
-    "noise": 1,
-    "known": 1
-   }
+   "unknown_wrongly_named": 0,
+   "unknown_called_noise": 2
   },
   "5_db": {
    "known": 178,
+   "known_given_a_name": 65,
+   "known_named_right": 64,
+   "known_named_right_share": 0.36,
+   "right_when_named": 0.985,
+   "known_called_noise": 0,
    "unknown": 162,
-   "known_given_a_name": 59,
-   "known_named_right": 58,
-   "known_named_right_share": 0.326,
-   "known_named_right_ci95": [
-    0.258,
-    0.399
-   ],
-   "right_when_named": 0.983,
-   "best_guess_right": 0.815,
    "unknown_wrongly_named": 0,
-   "unknown_wrongly_named_share": 0.0,
-   "unknown_wrongly_named_ci95": [
-    0.0,
-    0.0
-   ],
-   "known_called_noise": 0.0,
-   "buckets_unknown": {
-    "unfamiliar": 157,
-    "ambiguous": 4,
-    "noise": 1
-   }
+   "unknown_called_noise": 2
   },
   "0_db": {
    "known": 178,
+   "known_given_a_name": 57,
+   "known_named_right": 56,
+   "known_named_right_share": 0.315,
+   "right_when_named": 0.982,
+   "known_called_noise": 0,
    "unknown": 162,
-   "known_given_a_name": 51,
-   "known_named_right": 50,
-   "known_named_right_share": 0.281,
-   "known_named_right_ci95": [
-    0.213,
-    0.348
-   ],
-   "right_when_named": 0.98,
-   "best_guess_right": 0.781,
    "unknown_wrongly_named": 0,
-   "unknown_wrongly_named_share": 0.0,
-   "unknown_wrongly_named_ci95": [
-    0.0,
-    0.0
-   ],
-   "known_called_noise": 0.0,
-   "buckets_unknown": {
-    "unfamiliar": 157,
-    "ambiguous": 4,
-    "noise": 1
+   "unknown_called_noise": 2
+  }
+ },
+ "raw_forest_sound": {
+  "source": "HearTheSpecies (Germany, 5 s clips, two plots) and Risoux (France, one-minute recordings, two recorders); people noted whether an animal is heard",
+  "before_models-54a39c99f2": {
+   "hts": {
+    "without_an_animal": 221,
+    "called_noise": 26,
+    "with_an_animal": 116,
+    "animal_kept": 115
+   },
+   "risoux": {
+    "without_an_animal": 76,
+    "called_noise": 15,
+    "with_an_animal": 73,
+    "animal_kept": 73
+   }
+  },
+  "now": {
+   "hts": {
+    "without_an_animal": 221,
+    "called_noise": 209,
+    "with_an_animal": 116,
+    "animal_kept": 69,
+    "given_a_name": 0
+   },
+   "risoux": {
+    "without_an_animal": 76,
+    "called_noise": 62,
+    "with_an_animal": 73,
+    "animal_kept": 72,
+    "given_a_name": 0
    }
   }
  }

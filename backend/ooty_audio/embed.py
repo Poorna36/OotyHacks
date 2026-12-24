@@ -14,6 +14,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ooty_audio import field
+
 # ONNX Runtime reports its use to its maker unless this is set before it loads. Nothing may leave this computer.
 os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
@@ -245,6 +247,9 @@ def embed(cfg: dict, root: Path, what: str) -> dict:
                 return z(row)
 
         return run(cfg, root, esc50(cfg, root), read, "noise")
+    if what == "field":
+        m = field.recordings(cfg, root)
+        return run(cfg, root, m, lambda row: root / cfg["field"]["data"] / row.local, "field")
     m = planned(cfg, root)
     if what == "clean":
         done = (root / cfg["work"] / "manifest.parquet").exists()

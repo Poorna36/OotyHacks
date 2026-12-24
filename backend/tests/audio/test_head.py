@@ -111,3 +111,49 @@ def test_long_recordings_do_not_outvote_short_ones():
     longer = np.concatenate([x, np.repeat(x[:1], 50, 0)]), np.append(y, [0] * 50), np.append(rec, [0] * 50)
     w1, w2 = head.fit_linear(x, y, rec, 2, 1.0)[0], head.fit_linear(*longer, 2, 1.0)[0]
     np.testing.assert_allclose(w1, w2, atol=0.02)
+
+
+def quiet_forest(world, seed=1):
+    """Field recordings: 12 windows of a faint background no clean noise clip has; some hold one animal call."""
+    m, b = world
+    rng, dim = np.random.default_rng(seed), b.x.shape[1]
+    hush = b.x[b.rec == int(np.flatnonzero(m.group == "other")[0])][0] + rng.normal(0, 0.25, dim)
+    rows, x, own, rest, rec = [], [], [], [], []
+    for split in ("train", "val", "test"):
+        for group in ("field_noise", "field_animal"):
+            for j in range(40):
+                i, call = len(m) + len(rows), group == "field_animal"
+                rows.append(
+                    {"id": f"f{i}", "group": group, "species": None, "split": split, "recordist": f"x:{split}{j % 8}"}
+                )
+                for w in range(12):
+                    here = (
+                        b.x[b.rec == int(np.flatnonzero(m.group == "val_unknown")[j])][0] if call and w == 5 else hush
+                    )
+                    v = here + rng.normal(0, 0.05, dim)
+                    x.append(v / np.linalg.norm(v))
+                    own.append(rng.normal(0, 0.5, len(CLASSES)))
+                    rest.append([4.0 * (call and w == 5) + rng.normal(0, 0.5), 1.0, 0.0])
+                    rec.append(i)
+    n = pd.concat([m, pd.DataFrame(rows)], ignore_index=True)
+    both = [np.concatenate([getattr(b, k), np.array(v)]) for k, v in (("x", x), ("own", own), ("rest", rest))]
+    return n, Bag(*both, np.concatenate([b.rec, rec]), len(n))
+
+
+def test_field_recordings_teach_what_an_empty_forest_sounds_like(world, trained):
+    m, b = quiet_forest(world)
+    f = np.flatnonzero(m.group.str.startswith("field"))
+    part = m.iloc[f].reset_index(drop=True), b.take(f)
+    before = head.field_check(*part, trained[0], "test")["x"]
+    h, _ = head.train(m, b, None, CLASSES, CFG)
+    after = head.field_check(*part, h, "test")["x"]
+    assert after["called_noise"] >= 0.9 > before["called_noise"] and after["animal_kept"] >= 0.8
+    r = head.measure(m, b, h, "test")  # the animals it knew are still known
+    assert r["known"]["named_and_right"] >= head.measure(*world, trained[0], "test")["known"]["named_and_right"] - 0.05
+
+
+def test_one_microphone_is_never_on_two_sides():
+    from ooty_audio.field import side
+
+    plots = [f"AEW{i:02d}" for i in range(50)]
+    assert {side(p) for p in plots} == {"train", "val", "test"} and [side(p) for p in plots] == [side(p) for p in plots]

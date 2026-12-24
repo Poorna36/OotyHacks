@@ -22,6 +22,7 @@ from scipy.special import expit, log_softmax, logit, logsumexp, softmax
 BUCKETS = ("known", "ambiguous", "unfamiliar", "noise")
 RIGHT_SIGNS = ("top", "lead", "near", "gap", "ours", "bio")
 BIO_SIGNS = ("bio", "own_bio")
+NO_ANIMAL = ("noise", "field_noise")  # clean clips of one sound, and raw field recordings without an animal
 FAMILIAR_SIGNS = ("near", "gap", "ours")
 
 
@@ -231,9 +232,10 @@ def train(m: pd.DataFrame, b: Bag, extra: Bag | None, classes: list[str], cfg: d
     """Sees train and val only. `extra` holds the training recordings with noise added."""
     rule, k = cfg["rules"], len(classes)
     label = m.species.map({c: i for i, c in enumerate(classes)}).fillna(k).to_numpy(int)
-    label[(m.group == "noise").to_numpy()] = k + 1
+    label[m.group.isin(NO_ANIMAL).to_numpy()] = k + 1
     skip = m.species.isin(cfg["esc50"]["could_be_known"]).to_numpy() & (m.group == "esc_animal").to_numpy()
-    fit_on = is_group(m, "train", "known", "other", "birds", "esc_animal", "noise") & ~skip
+    field = ("field_noise", "field_animal")
+    fit_on = is_group(m, "train", "known", "other", "birds", "esc_animal", "noise", *field) & ~skip
     bags = [b] if extra is None else [b, extra]
     use = [fit_on[g.rec] for g in bags]
     x = np.concatenate([g.x[u] for g, u in zip(bags, use, strict=True)]).astype(np.float32)
@@ -261,14 +263,16 @@ def train(m: pd.DataFrame, b: Bag, extra: Bag | None, classes: list[str], cfg: d
                     best = (loss, h)
     h = best[1]
     # noise or animal: judged with animals from the noise clips' own collection too, or the check would only learn to
-    # tell the two collections apart. The cut is the lowest one that still rejects the wanted share of noise.
-    gate = np.flatnonzero(is_group(m, "val", "known", "val_unknown", "esc_animal", "noise"))
+    # tell the two collections apart. The cut is the lowest one that still rejects the wanted share of noise, both of
+    # the clean clips and of the raw field recordings.
+    gate = np.flatnonzero(is_group(m, "val", "known", "val_unknown", "esc_animal", "noise", *field))
     v = m.iloc[gate]
-    living = (v.group != "noise").to_numpy()
+    living = (~v.group.isin(NO_ANIMAL)).to_numpy()
     signs = h.signs(b.take(gate))[list(BIO_SIGNS)].to_numpy()
     h.is_bio = Check.fit(signs, living).pack()
     alive_all = held_out(signs, living, v.recordist.astype(str).to_numpy())
-    h.bio_at = float(np.quantile(alive_all[~living], rule["noise_rejected"], method="higher")) + 1e-9
+    empty = [alive_all[(v.group == g).to_numpy()] for g in NO_ANIMAL]
+    h.bio_at = max(float(np.quantile(e, rule["noise_rejected"], method="higher")) for e in empty if len(e)) + 1e-9
     same = (v.group == "esc_animal").to_numpy()
     val = np.flatnonzero(is_group(m, "val", "known", "val_unknown", "noise"))
     alive = pd.Series(alive_all, index=gate)[val].to_numpy()
@@ -376,6 +380,23 @@ def measure(m: pd.DataFrame, b: Bag, h: Head, split: str) -> dict:
             "unknown": int((un & new).sum()),
             "unknown_auroc": auroc(fam[kn & new], fam[un & new]),
             "unknown_wrongly_named": mean(called[un & new]),
+        }
+    return out
+
+
+def field_check(m: pd.DataFrame, b: Bag, h: Head, split: str) -> dict:
+    """Raw field recordings: are the ones without an animal called noise, and the ones with an animal kept?"""
+    out = {}
+    for place, at in m[m.split == split].groupby(m.recordist.str.split(":").str[0]).groups.items():
+        t, d = m.loc[at], h.decide(b.take(np.asarray(at)))
+        noise, empty = (d.bucket == "noise").to_numpy(), (t.group == "field_noise").to_numpy()
+        out[place] = {
+            "without_an_animal": int(empty.sum()),
+            "called_noise": float(noise[empty].mean()) if empty.any() else None,
+            "with_an_animal": int((~empty).sum()),
+            "animal_kept": float((~noise[~empty]).mean()) if (~empty).any() else None,
+            "given_a_name": int((d.bucket == "known").sum()),
+            "auroc": auroc(d.alive.to_numpy()[~empty], d.alive.to_numpy()[empty]),
         }
     return out
 

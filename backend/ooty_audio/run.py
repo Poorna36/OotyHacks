@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ooty_audio import embed, noise
-from ooty_audio.head import Bag, Head, is_group, measure, train, untrained
+from ooty_audio import embed, field, noise
+from ooty_audio.head import Bag, Head, field_check, is_group, measure, train, untrained
 from ooty_data.core.runrecord import model_record
 from ooty_data.io import write_json
 
@@ -34,6 +34,21 @@ def load(cfg: dict, root: Path) -> tuple[pd.DataFrame, Bag]:
     return m, Bag(*(np.concatenate([getattr(a, k), getattr(b, k)]) for k in ("x", "own", "rest", "rec")), len(m))
 
 
+def load_field(cfg: dict, root: Path) -> tuple[pd.DataFrame, Bag]:
+    """The raw field recordings (`embed field`)."""
+    m = field.recordings(cfg, root)
+    b = bag(cfg, root, "field", m)
+    have = np.unique(b.rec)
+    return m.iloc[have].reset_index(drop=True), b.take(have)
+
+
+def load_all(cfg: dict, root: Path) -> tuple[pd.DataFrame, Bag]:
+    """Everything the sound model is fitted on: `load` and the field recordings."""
+    (m, a), (f, b) = load(cfg, root), load_field(cfg, root)
+    joined = [np.concatenate([getattr(a, k), getattr(b, k)]) for k in ("x", "own", "rest")]
+    return pd.concat([m, f], ignore_index=True), Bag(*joined, np.concatenate([a.rec, b.rec + len(m)]), len(m) + len(f))
+
+
 def record(cfg: dict, root: Path) -> dict:
     return model_record(
         cfg,
@@ -55,12 +70,13 @@ def noisy(cfg: dict, root: Path, m: pd.DataFrame, h: Head, split: str, name: str
 
 def fit(cfg: dict, root: Path) -> dict:
     """Choices are made on val only; the test recordings are not looked at here."""
-    m, b = load(cfg, root)
+    m, b = load_all(cfg, root)
     extra, classes = bag(cfg, root, "mixed", m), list(cfg["known"])
     h, info = train(m, b, extra, classes, cfg)
     h.save(root / cfg["work"] / "head.npz")
     out = {
         "val": measure(m, b, h, "val"),
+        "val_field": field_check(*load_field(cfg, root), h, "val"),
         "val_untrained": untrained(m, b, classes, "val"),
         "chosen": {k: getattr(h, k) for k in ("blend", "sharp", "temperature", "bio_at", "familiar_at", "name_at")},
         **info,
@@ -82,18 +98,21 @@ def fit_noise(cfg: dict, root: Path) -> dict:
 
 def ablate(cfg: dict, root: Path) -> dict:
     """What each part adds, on val."""
-    m, b = load(cfg, root)
+    m, b = load_all(cfg, root)
+    no_field = m.group.where(~m.group.str.startswith("field"), "left_out")
     extra, classes, out = bag(cfg, root, "mixed", m), list(cfg["known"]), {}
     all_windows, no_blend = copy.deepcopy(cfg), copy.deepcopy(cfg)
     all_windows["rules"]["keep_window"] = 0
     no_blend["rules"]["try_blend"] = [0.0]
     for name, c, e in (
         ("as_configured", cfg, extra),
+        ("without_field_recordings", cfg, extra),
         ("without_added_noise", cfg, None),
         ("every_window_used", all_windows, extra),
         ("without_the_networks_own_scores", no_blend, extra),
     ):
-        h = train(m, b, e, classes, c)[0]
+        t = m.assign(group=no_field) if name == "without_field_recordings" else m
+        h = train(t, b, e, classes, c)[0]
         r = measure(m, b, h, "val")
         out[name] = {
             "best_guess_right": r["known"]["best_guess_right"],
@@ -103,6 +122,7 @@ def ablate(cfg: dict, root: Path) -> dict:
             "unknown_auroc": r["unknown"]["auroc"],
             "unknown_wrongly_named": r["unknown"]["wrongly_named"],
             "noise_rejected": r["noise"]["rejected"],
+            "field": field_check(*load_field(cfg, root), h, "val"),
             "animals_of_the_noise_collection_called_noise": r["animals_from_the_noise_collection"]["called_noise"],
             "with_noise_added_db": noisy(cfg, root, m, h, "val", "valnoise"),
         }
@@ -118,6 +138,7 @@ def evaluate(cfg: dict, root: Path) -> dict:
     out = {
         "noise_kinds": noise.measure(m, b, h, k, cfg, "test") if k else None,
         "test": measure(m, b, h, "test"),
+        "field": field_check(*load_field(cfg, root), h, "test"),
         "untrained": untrained(m, b, h.classes, "test"),
         "with_noise_added_db": noisy(cfg, root, m, h, "test", "stress"),
         "recordists_shared_with_training": len(

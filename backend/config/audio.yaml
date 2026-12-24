@@ -102,6 +102,13 @@ rules:                                # every choice and threshold is made on va
   keep_window: 0.3                    # a training window stays if it is this likely compared with the best of its recording
   noise_rejected: 0.95                # share of validation noise the "noise" rule must catch; higher loses real animals
   right_when_named: 0.95              # name a species only if about this share of names is right
+field:                                # raw forest recordings that people listened to (ooty_audio/field.py): noise or animal?
+  data: data/bronze/field
+  coarse: https://zenodo.org/api/records/21907058/files
+  risoux: https://zenodo.org/api/records/10701274/files
+  seed: 20261224
+  minutes: 600                        # one-minute recordings taken at random from the 1 314 of Risoux
+  recorders: {S4A03536: train, S4A04430: train, S4A03895: val, S4A03544: test, S4A03998: test}
 noise_kinds:                          # what a recording called noise is; every other noise clip is "other"
   clips:
     rain: [rain]
